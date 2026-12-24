@@ -14,14 +14,26 @@ function isSecretKey(key: string) {
   }
 }
 
+// A blank variable on the host would otherwise replace the value in .env.production with nothing.
+for (const name of ['VITE_SUPABASE_URL', 'VITE_SUPABASE_PUBLISHABLE_KEY']) {
+  const value = process.env[name]
+  if (value === undefined) continue
+  if (value.trim()) process.env[name] = value.trim()
+  else delete process.env[name]
+}
+
 export default defineConfig(({ command, mode }) => {
   const env = loadEnv(mode, process.cwd(), 'VITE_')
+  const url = env.VITE_SUPABASE_URL ?? ''
   const key = env.VITE_SUPABASE_PUBLISHABLE_KEY ?? ''
   if (isSecretKey(key)) {
     throw new Error('VITE_SUPABASE_PUBLISHABLE_KEY holds a secret key. Use the publishable key (sb_publishable_...).')
   }
-  if (command === 'build' && (!env.VITE_SUPABASE_URL || !key)) {
+  if (command === 'build' && (!url || !key)) {
     throw new Error('Set VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY before building. See .env.example.')
+  }
+  if (url && !/^https?:\/\/[^\s/]+\/?$/.test(url)) {
+    throw new Error('VITE_SUPABASE_URL is not a project URL. Expected something like https://abcdefgh.supabase.co')
   }
   return {
     plugins: [react(), tailwindcss()],
