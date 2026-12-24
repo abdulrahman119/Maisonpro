@@ -22,13 +22,13 @@ npm run dev                  # http://localhost:3000
 ## النشر على Vercel
 
 1. استورد المستودع في Vercel. الإعدادات موجودة في `vercel.json`.
-2. أضف المتغيرين `VITE_SUPABASE_URL` و `VITE_SUPABASE_PUBLISHABLE_KEY` في Environment Variables.
+2. رابط Supabase والمفتاح العام موجودان في `.env.production`، فلا يلزم إدخالهما في Vercel. لاستخدام مشروع Supabase آخر عدّل الملف، أو أضف `VITE_SUPABASE_URL` و `VITE_SUPABASE_PUBLISHABLE_KEY` في Environment Variables، فقيم Vercel لها الأولوية.
 3. في Supabase افتح Authentication ثم URL Configuration:
    - ضع رابط الموقع في Site URL.
    - أضف `https://your-domain/**` إلى Redirect URLs. من دونها لا تعيد روابط البريد الزائر إلى الموقع.
 4. في Supabase أضف خدمة SMTP من إعدادات البريد. من دونها لا تصل رسائل التأكيد إلى الزوار.
 
-لا تضع المفتاح السري (`sb_secret_...` أو `service_role`) في متغير يبدأ بـ `VITE_`، فكل ما يبدأ به يظهر للزوار. البناء يتوقف إذا وجده.
+لا تضع المفتاح السري (`sb_secret_...` أو `service_role`) في `.env.production` ولا في متغير يبدأ بـ `VITE_`، فكل ما يبدأ به يظهر للزوار. البناء يتوقف إذا وجده.
 
 ## قاعدة البيانات
 
