@@ -1,0 +1,81 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/readex-pro';
+@import 'leaflet/dist/leaflet.css';
+
+@theme {
+  --font-sans: 'Readex Pro Variable', 'Segoe UI', Tahoma, sans-serif;
+  --color-ink: #10262b;
+  --color-muted: #4d6267;
+  --color-line: #d3dfe0;
+  --color-salt: #f1f6f6;
+  --color-sea: #0e6e78;
+  --color-sea-deep: #0a4b54;
+  --color-sea-soft: #dcefef;
+  --color-ember: #b04326;
+  --color-ember-soft: #fae7e0;
+  --color-sun: #d99100;
+  --color-sun-soft: #fdf1d3;
+}
+
+@layer base {
+  html { scroll-behavior: smooth; }
+  body { @apply bg-white font-sans text-ink antialiased; font-weight: 350; line-height: 1.65; }
+  h1, h2, h3 { @apply leading-snug; font-weight: 600; text-wrap: balance; }
+  button, [role='button'], summary, select { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--color-sea); outline-offset: 2px; }
+  ::placeholder { color: var(--color-muted); opacity: 0.8; }
+}
+
+@layer components {
+  .page { @apply mx-auto w-full max-w-7xl px-4 sm:px-6; }
+  .btn {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 py-2 text-center font-medium
+      transition-colors disabled:pointer-events-none disabled:opacity-55;
+  }
+  .btn svg { @apply size-[1.15em] shrink-0; }
+  .btn-primary { @apply bg-sea text-white hover:bg-sea-deep; }
+  .btn-secondary { @apply border border-line bg-white text-ink hover:border-sea hover:text-sea; }
+  .btn-quiet { @apply text-sea hover:bg-sea-soft; }
+  .btn-danger { @apply text-ember hover:bg-ember-soft; }
+  .btn-small { @apply min-h-9 px-3 py-1 text-sm; }
+  .input {
+    @apply min-h-11 w-full rounded-lg border border-line bg-white px-3 py-2 text-ink
+      hover:border-muted focus:border-sea focus:outline-2 focus:outline-sea/30;
+  }
+  select.input { @apply pe-8; }
+  .badge { @apply inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-sm font-medium; }
+  .link { @apply font-medium text-sea underline underline-offset-4 hover:text-sea-deep; }
+  .panel { @apply rounded-xl border border-line bg-white; }
+}
+
+/* Map ---------------------------------------------------------------------- */
+.leaflet-container { font-family: inherit; background: #cfe3e6; isolation: isolate; }
+.leaflet-container a.map-link { color: var(--color-sea); }
+.leaflet-popup-content { margin: 14px 16px; font-size: 0.95rem; line-height: 1.5; }
+.leaflet-popup-content-wrapper { border-radius: 12px; }
+.map-pin { width: 0 !important; height: 0 !important; }
+.map-pin > span {
+  position: absolute; bottom: 7px; left: 0; transform: translateX(-50%);
+  padding: 2px 9px; border-radius: 8px; white-space: nowrap;
+  color: #fff; background: var(--pin); font-size: 0.82rem; font-weight: 600;
+  box-shadow: 0 0 0 2px #fff, 0 3px 8px rgb(16 38 43 / 0.35);
+}
+.map-pin > span::after {
+  content: ''; position: absolute; top: 100%; left: 50%; transform: translateX(-50%);
+  border: 6px solid transparent; border-top-color: var(--pin); border-bottom: 0;
+}
+.map-pin:hover, .map-pin:focus { z-index: 9999 !important; }
+.pin-sale { --pin: var(--color-sea); }
+.pin-rent { --pin: var(--color-ember); }
+.pin-service, .pin-place { --pin: var(--color-ink); }
+.map-you {
+  border-radius: 50%; background: #2563eb;
+  box-shadow: 0 0 0 3px #fff, 0 0 0 9px rgb(37 99 235 / 0.25);
+}
+
+dialog::backdrop { background: rgb(16 38 43 / 0.55); }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, ::before, ::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}

@@ -1,0 +1,149 @@
+import { useQuery } from '@tanstack/react-query'
+import { Search } from 'lucide-react'
+import { useState, type FormEvent, type ReactNode } from 'react'
+import { Link, useNavigate } from 'react-router'
+import { CategoryIcon, Grid, PropertyCard, ServiceCard } from '../components/Cards'
+import { BaseMap, Pin } from '../components/Map'
+import { Choice, Empty, Field, Loaded } from '../components/ui'
+import { getRegionCounts, searchProperties, searchServices } from '../lib/api'
+import { useI18n, useTitle } from '../lib/i18n'
+import { useCategories, useRegions } from '../lib/session'
+
+type Goal = 'sale' | 'rent' | 'services'
+
+function SearchPanel() {
+  const { t, name } = useI18n()
+  const navigate = useNavigate()
+  const { data: regions = [] } = useRegions()
+  const [goal, setGoal] = useState<Goal>('sale')
+  const submit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+    const form = new FormData(e.currentTarget)
+    const params = new URLSearchParams()
+    if (goal !== 'services') params.set('purpose', goal)
+    for (const key of ['region', 'q']) {
+      const value = String(form.get(key)).trim()
+      if (value) params.set(key, value)
+    }
+    navigate(`${goal === 'services' ? '/services' : '/properties'}?${params}`)
+  }
+  return (
+    <form role="search" onSubmit={submit} className="space-y-4">
+      <Choice label={t('home.searchFor')} name="goal" value={goal} onChange={setGoal} options={[
+        { value: 'sale', label: t('nav.sale') }, { value: 'rent', label: t('nav.rent') }, { value: 'services', label: t('provider.services') },
+      ]} />
+      <Field label={t('filter.region')}>
+        {(props) => (
+          <select {...props} name="region" className="input">
+            <option value="">{t('filter.allRegions')}</option>
+            {regions.map((r) => <option key={r.id} value={r.id}>{name(r)}</option>)}
+          </select>
+        )}
+      </Field>
+      <Field label={t('filter.keyword')} optional>
+        {(props) => <input {...props} type="search" name="q" maxLength={80} placeholder={t('filter.keywordHint')} className="input" />}
+      </Field>
+      <button className="btn btn-primary w-full"><Search />{t('common.search')}</button>
+    </form>
+  )
+}
+
+function CountryMap() {
+  const { t, name, number } = useI18n()
+  const { data: regions = [] } = useRegions()
+  const { data: counts = [] } = useQuery({ queryKey: ['region-counts'], queryFn: getRegionCounts })
+  return (
+    <BaseMap wheel={false} zoom={9} label={t('common.map')} className="h-80 lg:h-full lg:min-h-[36rem]">
+      {regions.map((r) => {
+        const count = counts.find((c) => c.region_id === r.id)
+        return (
+          <Pin key={r.id} at={r} label={name(r)} tone="place">
+            <span dir="auto" className="block font-semibold">{name(r)}</span>
+            <span dir="auto" className="block">
+              {t('home.regionCounts', { p: number(count?.property_count ?? 0), s: number(count?.service_count ?? 0) })}
+            </span>
+            <Link to={`/properties?region=${r.id}`} className="map-link font-medium">{t('provider.properties')}</Link>
+            {' · '}
+            <Link to={`/services?region=${r.id}`} className="map-link font-medium">{t('provider.services')}</Link>
+          </Pin>
+        )
+      })}
+    </BaseMap>
+  )
+}
+
+const Section = ({ title, more, children }: { title: string; more?: string; children: ReactNode }) => {
+  const { t } = useI18n()
+  return (
+    <section className="page mt-14">
+      <div className="mb-5 flex items-baseline justify-between gap-4">
+        <h2 className="text-2xl">{title}</h2>
+        {more && <Link to={more} className="link shrink-0">{t('home.seeAll')}</Link>}
+      </div>
+      {children}
+    </section>
+  )
+}
+
+export default function Home() {
+  const { t, name } = useI18n()
+  const { data: categories = [] } = useCategories()
+  const latest = useQuery({ queryKey: ['properties', 'latest'], queryFn: () => searchProperties({}, 0, 6) })
+  const services = useQuery({ queryKey: ['services', 'latest'], queryFn: () => searchServices({}, 0, 3) })
+  useTitle(undefined)
+  return (
+    <>
+      <div className="grid border-b border-line lg:grid-cols-[minmax(22rem,2fr)_3fr]">
+        <div className="flex flex-col justify-center gap-6 px-4 py-8 sm:px-6 lg:px-10 lg:py-12 xl:ps-[max(2.5rem,calc((100vw-80rem)/2+1.5rem))]">
+          <div>
+            <h1 className="text-3xl sm:text-4xl">{t('home.title')}</h1>
+            <p className="mt-3 text-lg text-muted">{t('home.lead')}</p>
+          </div>
+          <SearchPanel />
+        </div>
+        <CountryMap />
+      </div>
+
+      <Section title={t('home.latest')} more={latest.data?.items.length ? '/properties' : undefined}>
+        <Loaded query={latest}>
+          {({ items }) => items.length
+            ? <Grid>{items.map((p) => <PropertyCard key={p.id} p={p} />)}</Grid>
+            : <Empty title={t('home.empty')} hint={t('home.emptyHint')}>
+                <Link to="/account/properties/new" className="btn btn-primary">{t('nav.addListing')}</Link>
+              </Empty>}
+        </Loaded>
+      </Section>
+
+      <Section title={t('home.categories')} more="/services">
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+          {categories.map((c) => (
+            <li key={c.id}>
+              <Link to={`/services?category=${c.id}`} className="flex h-full items-center gap-3 rounded-xl bg-salt px-4 py-4 font-medium transition-colors hover:bg-sea-soft">
+                <CategoryIcon icon={c.icon} className="size-6 shrink-0 text-sea" />{name(c)}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </Section>
+
+      {Boolean(services.data?.items.length) && (
+        <Section title={t('home.latestServices')} more="/services">
+          <Grid>{services.data!.items.map((s) => <ServiceCard key={s.id} s={s} />)}</Grid>
+        </Section>
+      )}
+
+      <section className="page mt-14">
+        <div className="flex flex-wrap items-center justify-between gap-6 rounded-2xl bg-sea-soft p-6 sm:p-10">
+          <div className="max-w-2xl">
+            <h2 className="text-2xl">{t('home.ownerTitle')}</h2>
+            <p className="mt-2">{t('home.ownerText')}</p>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <Link to="/account/properties/new" className="btn btn-primary">{t('nav.addListing')}</Link>
+            <Link to="/account/services/new" className="btn btn-secondary">{t('account.addService')}</Link>
+          </div>
+        </div>
+      </section>
+    </>
+  )
+}
