@@ -71,7 +71,7 @@ begin
   perform pg_temp.deny('visitor cannot read private details', 'select * from public.profile_details');
   perform pg_temp.deny('visitor cannot read roles', 'select role from public.profiles');
   perform pg_temp.rows('visitor reads regions', 6, 'select 1 from public.regions');
-  perform pg_temp.rows('visitor reads categories', 12, 'select 1 from public.service_categories');
+  perform pg_temp.rows('visitor reads categories', 15, 'select 1 from public.service_categories');
 
   -- Providers
   perform pg_temp.login(cust);
