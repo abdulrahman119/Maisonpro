@@ -91,7 +91,7 @@ export function Layout() {
   return (
     <div className="flex min-h-dvh flex-col">
       <a href="#main" className="btn btn-primary absolute start-2 -top-20 z-[2000] focus:top-2">{t('nav.skip')}</a>
-      <header className="relative z-40 border-b border-line bg-white">
+      <header className="glass sticky top-0 z-40 border-b border-line/70">
         <div className="page flex min-h-16 items-center gap-4">
           <Link to="/" aria-label="MISONPRO" className="shrink-0"><Logo /></Link>
           <nav className="hidden items-center xl:flex">{links}</nav>
@@ -107,7 +107,7 @@ export function Layout() {
         )}
       </header>
       <main id="main" className="flex-1"><PageOutlet depth={1} /></main>
-      <footer className="mt-16 bg-sea-deep text-white">
+      <footer className="dot-grid relative mt-20 overflow-hidden bg-sea-deep text-white">
         <div className="page flex flex-wrap items-center justify-between gap-x-10 gap-y-5 py-8">
           <div>
             <p dir="ltr" className="text-lg font-bold rtl:text-right">MISONPRO</p>

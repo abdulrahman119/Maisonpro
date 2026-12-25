@@ -66,10 +66,10 @@ function Card({ to, media, title, badge, favorite, children }: {
   const { t } = useI18n()
   const cover = sortedMedia(media)[0]
   return (
-    <article className="panel group relative flex flex-col overflow-hidden transition-shadow hover:shadow-lg">
+    <article className="panel group relative flex flex-col overflow-hidden transition duration-300 hover:-translate-y-1 hover:shadow-(--shadow-lift)">
       <div className="relative aspect-[4/3] bg-salt">
         {cover
-          ? <img src={publicUrl('listing-images', cover.storage_path)} alt="" loading="lazy" className="size-full object-cover" />
+          ? <img src={publicUrl('listing-images', cover.storage_path)} alt="" loading="lazy" className="card-zoom size-full object-cover" />
           : <span className="grid size-full place-items-center content-center gap-1 text-sm text-muted">
               <ImageOff className="size-7" aria-hidden />{t('listing.noPhoto')}
             </span>}
