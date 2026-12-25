@@ -27,9 +27,9 @@ export default function AccountLayout() {
 
   return (
     <div className="page grid gap-6 py-6 lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-10">
-      <nav aria-label={t('nav.account')} className="-mx-4 flex gap-1 overflow-x-auto px-4 pb-1 lg:mx-0 lg:flex-col lg:px-0">
+      <nav aria-label={t('nav.account')} className="grid grid-cols-3 gap-2 lg:flex lg:flex-col lg:gap-1">
         {profile && (
-          <div className="hidden items-center gap-3 rounded-2xl bg-sea-deep p-4 text-white lg:flex">
+          <div className="col-span-3 hidden items-center gap-3 rounded-2xl bg-sea-deep p-4 text-white lg:flex">
             <Avatar name={profile.full_name} path={profile.avatar_path} size="size-11 text-base" />
             <div className="min-w-0">
               <p className="truncate font-semibold" dir="auto">{profile.full_name || t('account.profile')}</p>
@@ -38,27 +38,25 @@ export default function AccountLayout() {
           </div>
         )}
         <NavLink to="/account/properties/new"
-          className="flex shrink-0 items-center gap-2 rounded-lg bg-sun px-3 py-2.5 font-semibold text-white hover:bg-sun/90 lg:justify-center">
+          className="col-span-3 flex items-center justify-center gap-2 rounded-xl bg-sun px-4 py-3.5 text-base font-bold text-white shadow-md shadow-sun/30 transition hover:bg-sun/90 active:scale-[0.99] lg:col-auto lg:justify-center lg:py-3">
           <PlusCircle className="size-5" aria-hidden />{t('nav.addListing')}
         </NavLink>
         {links.map(([to, label, Icon]) => (
           <NavLink key={to} to={`/account/${to}`}
-            className="group flex shrink-0 items-center gap-3 rounded-xl px-3 py-2.5 font-medium text-ink hover:bg-salt aria-[current=page]:bg-sea-soft aria-[current=page]:text-sea-deep">
-            <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-salt text-sea transition-colors group-hover:bg-white group-aria-[current=page]:bg-sea group-aria-[current=page]:text-white">
-              <Icon className="size-5" aria-hidden />
-            </span>
-            {t(label)}
+            className="relative flex flex-col items-center justify-center gap-2 rounded-xl border border-line bg-white px-2 py-3 text-center text-sm font-semibold text-ink transition hover:border-sea hover:bg-sea-soft aria-[current=page]:border-sea-deep aria-[current=page]:bg-sea-deep aria-[current=page]:text-white lg:flex-row lg:justify-start lg:gap-3 lg:border-transparent lg:bg-transparent lg:px-3 lg:py-2.5 lg:text-start lg:text-base lg:hover:bg-salt lg:aria-[current=page]:border-transparent lg:aria-[current=page]:bg-sea-soft lg:aria-[current=page]:text-sea-deep">
+            <Icon className="size-6 shrink-0 lg:size-5" aria-hidden />
+            <span className="leading-tight">{t(label)}</span>
             {to === 'messages' && Boolean(unread?.length) && (
-              <span className="ms-auto rounded-full bg-ember px-2 text-sm text-white" title={t('message.unread')}>{number(unread!.length)}</span>
+              <span className="absolute end-2 top-2 min-w-6 rounded-full bg-ember px-1.5 text-center text-xs font-bold text-white lg:static lg:ms-auto lg:px-2 lg:text-sm" title={t('message.unread')}>{number(unread!.length)}</span>
             )}
           </NavLink>
         ))}
-        <button type="button" className="flex shrink-0 items-center gap-3 rounded-xl px-3 py-2.5 text-start font-medium text-muted hover:bg-salt"
+        <button type="button" className="col-span-3 flex items-center justify-center gap-2 rounded-xl border border-line bg-white px-4 py-3 text-base font-semibold text-muted transition hover:border-ember hover:text-ember lg:justify-start lg:border-transparent lg:bg-transparent lg:px-3 lg:py-2.5 lg:hover:bg-salt"
           onClick={async () => {
             // "local" signs out this device even when the server cannot be reached.
             await supabase.auth.signOut({ scope: 'local' })
             navigate('/')
-          }}><span className="grid size-9 shrink-0 place-items-center rounded-lg bg-salt"><LogOut className="size-5 rtl:-scale-x-100" aria-hidden /></span>{t('nav.logout')}</button>
+          }}><LogOut className="size-5 rtl:-scale-x-100" aria-hidden />{t('nav.logout')}</button>
       </nav>
       <div className="min-w-0"><PageOutlet depth={2} /></div>
     </div>
