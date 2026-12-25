@@ -100,12 +100,19 @@ export default function Home() {
   return (
     <>
       <div className="grid border-b border-line lg:grid-cols-[minmax(22rem,2fr)_3fr]">
-        <div className="flex flex-col justify-center gap-6 px-4 py-8 sm:px-6 lg:px-10 lg:py-12 xl:ps-[max(2.5rem,calc((100vw-80rem)/2+1.5rem))]">
+        <div className="relative isolate flex flex-col justify-center gap-7 overflow-hidden bg-sea-deep px-4 py-10 text-white sm:px-6 lg:px-10 lg:py-14 xl:ps-[max(2.5rem,calc((100vw-80rem)/2+1.5rem))]">
+          <span aria-hidden className="pointer-events-none absolute -end-24 -top-24 -z-10 size-96 rounded-full bg-sea/60 blur-3xl" />
+          <span aria-hidden className="pointer-events-none absolute -bottom-32 start-10 -z-10 size-80 rounded-full bg-sun/25 blur-3xl" />
           <div>
-            <h1 className="text-3xl sm:text-4xl">{t('home.title')}</h1>
-            <p className="mt-3 text-lg text-muted">{t('home.lead')}</p>
+            <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-sm font-medium">
+              <span className="size-2 rounded-full bg-sun" aria-hidden />{t('home.kicker')}
+            </p>
+            <h1 className="text-4xl font-bold leading-tight sm:text-5xl">{t('home.title')}</h1>
+            <p className="mt-4 max-w-xl text-lg text-white/80">{t('home.lead')}</p>
           </div>
-          <SearchPanel />
+          <div className="rounded-2xl bg-white p-5 text-ink shadow-2xl shadow-black/30 ring-1 ring-white/10 sm:p-6">
+            <SearchPanel />
+          </div>
         </div>
         <CountryMap />
       </div>
