@@ -23,11 +23,16 @@ export default function Admin() {
   if (profile.role !== 'admin') return <NotFound />
   return (
     <>
-      <h1 className="mb-5 text-2xl">{t('account.admin')}</h1>
-      <div className="mb-5 flex flex-wrap gap-2">
+      <header className="mb-6">
+        <p className="text-sm font-semibold uppercase tracking-widest text-sea">{t('account.admin')}</p>
+        <h1 className="mt-1 text-3xl font-bold tracking-tight">{t('account.admin')}</h1>
+      </header>
+      <div role="group" aria-label={t('account.admin')} className="scroll-soft mb-6 flex gap-1.5 overflow-x-auto rounded-2xl bg-salt p-1.5">
         {TABS.map((key) => (
           <button key={key} type="button" aria-pressed={tab === key} onClick={() => setTab(key)}
-            className="btn btn-secondary aria-pressed:border-sea aria-pressed:bg-sea-soft aria-pressed:text-sea-deep">{t(`admin.${key}`)}</button>
+            className={`min-h-10 shrink-0 rounded-xl px-4 text-sm font-semibold transition ${tab === key ? 'bg-white text-sea-deep shadow-(--shadow-soft)' : 'text-muted hover:text-ink'}`}>
+            {t(`admin.${key}`)}
+          </button>
         ))}
       </div>
       {tab === 'users' ? <Users /> : tab === 'providers' ? <Businesses /> : <ListingsTable key={tab} table={tab} />}

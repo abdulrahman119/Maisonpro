@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ChevronLeft, ChevronRight, ImageOff, MessageCircle, Navigation, Phone, Star, Trash2 } from 'lucide-react'
+import { ChevronLeft, ChevronRight, ImageOff, MessageCircle, Navigation, Phone, Star, Trash2, type LucideIcon } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { deleteReview, getReviews, publicUrl, sendRequest, startConversation } from '../lib/api'
@@ -19,7 +19,7 @@ export function Gallery({ media, title }: { media: Media[]; title: string }) {
   const photos = sortedMedia(media)
   if (!photos.length) {
     return (
-      <div className="grid aspect-video place-items-center content-center gap-2 rounded-xl bg-salt text-muted">
+      <div className="grid aspect-[16/10] place-items-center content-center gap-2 rounded-3xl bg-salt text-muted">
         <ImageOff className="size-9" aria-hidden />{t('listing.noPhoto')}
       </div>
     )
@@ -28,8 +28,8 @@ export function Gallery({ media, title }: { media: Media[]; title: string }) {
   const [Back, Next] = dir === 'rtl' ? [ChevronRight, ChevronLeft] : [ChevronLeft, ChevronRight]
   return (
     <div>
-      <div className="relative aspect-video overflow-hidden rounded-xl bg-ink">
-        <img src={publicUrl('listing-images', photos[index].storage_path)} className="size-full object-contain"
+      <div className="relative aspect-[4/3] overflow-hidden rounded-3xl bg-ink shadow-(--shadow-lift) sm:aspect-[16/10]">
+        <img src={publicUrl('listing-images', photos[index].storage_path)} className="size-full object-cover transition-opacity duration-500"
           alt={`${title}. ${t('listing.photo', { n: number(index + 1), total: number(photos.length) })}`} />
         {photos.length > 1 && (
           <>
@@ -37,24 +37,39 @@ export function Gallery({ media, title }: { media: Media[]; title: string }) {
               className="btn absolute start-3 top-1/2 size-11 -translate-y-1/2 bg-white p-0"><Back /></button>
             <button type="button" aria-label={t('listing.next')} onClick={() => step(1)}
               className="btn absolute end-3 top-1/2 size-11 -translate-y-1/2 bg-white p-0"><Next /></button>
-            <span className="badge absolute bottom-3 end-3 bg-ink/80 text-white">
+            <span className="badge absolute bottom-4 end-4 bg-white/90 text-ink shadow-md backdrop-blur">
               {t('listing.photo', { n: number(index + 1), total: number(photos.length) })}
             </span>
           </>
         )}
       </div>
       {photos.length > 1 && (
-        <div className="mt-2 flex gap-2 overflow-x-auto p-1">
+        <div className="scroll-soft mt-3 flex gap-3 overflow-x-auto p-1">
           {photos.map((photo, i) => (
             <button key={photo.id} type="button" aria-current={i === index} onClick={() => setIndex(i)}
               aria-label={t('listing.photo', { n: number(i + 1), total: number(photos.length) })}
-              className="h-16 w-24 shrink-0 overflow-hidden rounded-lg border-2 border-transparent aria-[current=true]:border-sea">
+              className="h-16 w-24 shrink-0 overflow-hidden rounded-xl border-2 border-transparent opacity-80 transition hover:opacity-100 aria-[current=true]:border-sea aria-[current=true]:opacity-100">
               <img src={publicUrl('listing-images', photo.storage_path)} alt="" loading="lazy" className="size-full object-cover" />
             </button>
           ))}
         </div>
       )}
     </div>
+  )
+}
+
+export function FactTiles({ items }: { items: { icon: LucideIcon; label: string; value: string }[] }) {
+  if (!items.length) return null
+  return (
+    <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      {items.map(({ icon: Icon, label, value }) => (
+        <li key={label} className="rounded-2xl border border-line/80 bg-salt/60 p-4">
+          <Icon className="size-5 text-sea" aria-hidden />
+          <p className="mt-2 text-lg font-bold leading-tight" dir="auto">{value}</p>
+          <p className="text-sm text-muted">{label}</p>
+        </li>
+      ))}
+    </ul>
   )
 }
 
