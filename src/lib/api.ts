@@ -354,6 +354,9 @@ export const adminSetFeatured = (table: ListingTable, id: string, until: string 
     table === 'properties'
       ? { p_property_id: id, p_until: until }
       : { p_service_id: id, p_until: until }))
+// Approve publishes a listing that is waiting for review; reject sends it back to draft.
+export const adminReviewListing = (table: ListingTable, id: string, approve: boolean) =>
+  rows(supabase.rpc('admin_review_listing', { p_table: table, p_id: id, p_approve: approve }))
 export const adminSuspendListing = (table: ListingTable, id: string, suspended: boolean) =>
   rows(supabase.rpc('admin_set_listing_suspended', {
     p_property_id: table === 'properties' ? id : null,

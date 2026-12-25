@@ -3,7 +3,7 @@ import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { Empty, ErrorNotice, Loaded, Spinner, StatusBadge, Verified } from '../../components/ui'
 import {
-  adminListListings, adminListProviders, adminListUsers, adminSetFeatured, adminSetRole, adminSuspendListing, adminUpdateProvider, type ListingTable,
+  adminListListings, adminListProviders, adminListUsers, adminReviewListing, adminSetFeatured, adminSetRole, adminSuspendListing, adminUpdateProvider, type ListingTable,
 } from '../../lib/api'
 import { useI18n, useTitle } from '../../lib/i18n'
 import { useSession } from '../../lib/session'
@@ -121,6 +121,7 @@ function ListingsTable({ table }: { table: ListingTable }) {
   const query = useQuery({ queryKey: ['admin', table], queryFn: () => adminListListings(table) })
   const suspend = useAdminAction((x: { id: string; suspended: boolean }) => adminSuspendListing(table, x.id, x.suspended))
   const feature = useAdminAction((x: { id: string; until: string | null }) => adminSetFeatured(table, x.id, x.until))
+  const review = useAdminAction((x: { id: string; approve: boolean }) => adminReviewListing(table, x.id, x.approve))
   return (
     <div className="space-y-4">
       <ErrorNotice error={suspend.error} />
@@ -136,6 +137,14 @@ function ListingsTable({ table }: { table: ListingTable }) {
                 <StatusBadge status={item.status} label={t(`status.${item.status}`)} />
                 {item.featured_until && new Date(item.featured_until) > new Date() && (
                   <span className="badge bg-ember-soft text-ember">{t('admin.featuredUntil', { d: date(item.featured_until) })}</span>
+                )}
+                {item.status === 'pending_review' && (
+                  <>
+                    <button type="button" className="btn btn-small btn-primary" disabled={review.isPending}
+                      onClick={() => review.mutate({ id: item.id, approve: true })}>{t('admin.approve')}</button>
+                    <button type="button" className="btn btn-small btn-danger" disabled={review.isPending}
+                      onClick={() => review.mutate({ id: item.id, approve: false })}>{t('admin.reject')}</button>
+                  </>
                 )}
                 {item.status === 'published' && (
                   <button type="button" className="btn btn-small btn-secondary" disabled={feature.isPending}

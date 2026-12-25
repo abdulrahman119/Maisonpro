@@ -134,7 +134,7 @@ export function Avatar({ name, path, size = 'size-12' }: { name: string; path: s
 const STATUS_STYLE: Record<string, string> = {
   published: 'bg-sea-soft text-sea-deep', accepted: 'bg-sea-soft text-sea-deep', completed: 'bg-sea-soft text-sea-deep',
   draft: 'bg-salt text-muted', closed: 'bg-salt text-muted', cancelled: 'bg-salt text-muted',
-  pending: 'bg-sun-soft text-ink', suspended: 'bg-ember-soft text-ember', declined: 'bg-ember-soft text-ember',
+  pending: 'bg-sun-soft text-ink', pending_review: 'bg-sun-soft text-ink', suspended: 'bg-ember-soft text-ember', declined: 'bg-ember-soft text-ember',
 }
 export const StatusBadge = ({ status, label }: { status: string; label: string }) =>
   <span className={`badge ${STATUS_STYLE[status] ?? 'bg-salt'}`}>{label}</span>

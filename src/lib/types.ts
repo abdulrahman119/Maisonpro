@@ -3,7 +3,7 @@
 export type Role = 'customer' | 'provider' | 'agency' | 'admin'
 export type ProviderKind = 'service_provider' | 'agency'
 export type Purpose = 'sale' | 'rent'
-export type ListingStatus = 'draft' | 'published' | 'closed' | 'suspended'
+export type ListingStatus = 'draft' | 'pending_review' | 'published' | 'closed' | 'suspended'
 export type RequestKind = 'viewing' | 'purchase' | 'rental' | 'service'
 export type RequestStatus = 'pending' | 'accepted' | 'declined' | 'completed' | 'cancelled'
 export type Currency = 'DJF' | 'USD' | 'EUR'

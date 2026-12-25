@@ -153,6 +153,7 @@ export const strings = {
   'priceType.quote': ['حسب الطلب', 'Sur devis', 'On quote'],
   'status.draft': ['مسودة', 'Brouillon', 'Draft'],
   'status.published': ['منشور', 'Publié', 'Published'],
+  'status.pending_review': ['بانتظار المراجعة', 'En attente de validation', 'Awaiting review'],
   'status.closed': ['مغلق', 'Clôturé', 'Closed'],
   'status.suspended': ['موقوف من الإدارة', 'Suspendu par l’administration', 'Suspended by admin'],
   'amenity.air_conditioning': ['تكييف', 'Climatisation', 'Air conditioning'],
@@ -318,6 +319,11 @@ export const strings = {
   'account.addProperty': ['إضافة عقار', 'Ajouter un bien', 'Add a property'],
   'account.addService': ['إضافة خدمة', 'Ajouter un service', 'Add a service'],
   'account.publish': ['نشر', 'Publier', 'Publish'],
+  'account.reviewNote': [
+    'سيظهر الإعلان للزوار بعد مراجعة الإدارة والموافقة عليه.',
+    'Il sera visible des visiteurs après validation par l’administration.',
+    'It will be visible to visitors once the administration approves it.',
+  ],
   'account.closeListing': ['إغلاق الإعلان', 'Clôturer', 'Close listing'],
   'account.confirmDelete': [
     'حذف «{title}» نهائيًا مع صوره؟', 'Supprimer définitivement « {title} » et ses photos ?',
@@ -410,6 +416,8 @@ export const strings = {
   'admin.verify': ['توثيق', 'Vérifier', 'Verify'],
   'admin.unverify': ['إلغاء التوثيق', 'Retirer la vérification', 'Remove verification'],
   'admin.suspend': ['إيقاف', 'Suspendre', 'Suspend'],
+  'admin.approve': ['موافقة ونشر', 'Approuver et publier', 'Approve and publish'],
+  'admin.reject': ['رفض وإعادة للمسودة', 'Refuser (brouillon)', 'Reject (back to draft)'],
   'admin.restore': ['رفع الإيقاف', 'Rétablir', 'Restore'],
   'admin.feature': ['تمييز لمدة 30 يومًا', 'Mettre en avant 30 jours', 'Feature for 30 days'],
   'admin.unfeature': ['إلغاء التمييز', 'Retirer la mise en avant', 'Remove featured'],
