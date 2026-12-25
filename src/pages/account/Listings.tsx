@@ -1,9 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Plus } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import { sortedMedia } from '../../components/Cards'
-import { Dialog, Empty, ErrorNotice, Loaded, StatusBadge } from '../../components/ui'
+import { Dialog, Empty, ErrorNotice, Loaded, Notice, StatusBadge } from '../../components/ui'
 import { deleteListing, getMyProperties, getMyProviders, getMyServices, publicUrl, setListingStatus, type ListingTable } from '../../lib/api'
 import { useI18n, useTitle } from '../../lib/i18n'
 import { useUserId } from '../../lib/session'
@@ -71,6 +71,8 @@ const Block = ({ title, action, children }: { title: string; action: ReactNode; 
 export default function Listings() {
   const { t, price, servicePrice } = useI18n()
   const userId = useUserId()
+  // Set by the form after a save, so the owner knows where the new item went.
+  const submitted = useLocation().state as { submitted?: ListingTable; pending?: boolean } | null
   const properties = useQuery({ queryKey: ['properties', 'mine', userId], queryFn: () => getMyProperties(userId) })
   const { data: providers } = useMyProviders()
   const business = providers?.find((p) => p.kind === 'service_provider')
@@ -81,6 +83,12 @@ export default function Listings() {
   return (
     <>
       <h1 className="mb-6 text-2xl">{t('account.listings')}</h1>
+      {submitted?.pending && (
+        <Notice tone="success">
+          <strong>{t('account.submittedTitle')}</strong>
+          <br />{t(submitted.submitted === 'services' ? 'account.submittedService' : 'account.submittedProperty')}
+        </Notice>
+      )}
       <Block title={t('provider.properties')} action={<Link to="/account/properties/new" className="btn btn-primary"><Plus />{t('account.addProperty')}</Link>}>
         <Loaded query={properties}>
           {(items) => items.length

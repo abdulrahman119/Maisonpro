@@ -48,7 +48,7 @@ function useListingSave(table: ListingTable, existing: { id: string; media: Medi
         throw error
       }
     },
-    onSuccess: () => navigate('/account/listings'),
+    onSuccess: (_, values) => navigate('/account/listings', { state: { submitted: table, pending: values.status === 'published' } }),
     onSettled: () => Promise.all([table, 'region-counts'].map((key) => queryClient.invalidateQueries({ queryKey: [key] }))),
   })
   return { save, photos, setPhotos, photosFailed }
