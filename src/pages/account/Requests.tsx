@@ -6,7 +6,7 @@ import { Dialog, Empty, ErrorNotice, Field, Loaded, StatusBadge } from '../../co
 import { addReview, getRequests, setRequestStatus, startConversation } from '../../lib/api'
 import { useI18n, useTitle } from '../../lib/i18n'
 import { useUserId } from '../../lib/session'
-import type { Request, RequestStatus } from '../../lib/types'
+import { PROPERTY_CATEGORIES, SERVICE_CATEGORIES, type CategoryKey, type Request, type RequestStatus } from '../../lib/types'
 
 export default function Requests() {
   const { t, number } = useI18n()
@@ -93,17 +93,20 @@ function RequestItem({ r, incoming }: { r: Request; incoming: boolean }) {
           : <button type="button" className="btn btn-primary btn-small" onClick={() => setReviewing(true)}><Star />{t('review.write')}</button>)}
         {listing && <button type="button" className="btn btn-secondary btn-small" disabled={chat.isPending} onClick={() => chat.mutate()}><MessageCircle />{t('request.chat')}</button>}
       </div>
-      {reviewing && <ReviewDialog requestId={r.id} title={r.subject} onClose={() => setReviewing(false)} />}
+      {reviewing && <ReviewDialog requestId={r.id} title={r.subject} categories={r.property_id ? PROPERTY_CATEGORIES : SERVICE_CATEGORIES} onClose={() => setReviewing(false)} />}
     </li>
   )
 }
 
-function ReviewDialog({ requestId, title, onClose }: { requestId: string; title: string; onClose: () => void }) {
+function ReviewDialog({ requestId, title, categories, onClose }: {
+  requestId: string; title: string; categories: CategoryKey[]; onClose: () => void
+}) {
   const { t, number } = useI18n()
   const queryClient = useQueryClient()
   const [rating, setRating] = useState(0)
+  const [scores, setScores] = useState<Partial<Record<CategoryKey, number>>>({})
   const send = useMutation({
-    mutationFn: (comment: string) => addReview(requestId, rating, comment),
+    mutationFn: (comment: string) => addReview(requestId, rating, comment, scores),
     onSuccess: async () => {
       // Ratings appear on listings, providers and requests alike.
       await queryClient.invalidateQueries()
@@ -129,6 +132,24 @@ function ReviewDialog({ requestId, title, onClose }: { requestId: string; title:
               </label>
             ))}
           </div>
+        </fieldset>
+        <fieldset className="space-y-3 rounded-2xl bg-salt/60 p-4">
+          <legend className="px-1 font-medium">{t('review.categories')} <span className="font-normal text-muted">({t('common.optional')})</span></legend>
+          {categories.map((key) => (
+            <div key={key} className="flex flex-wrap items-center justify-between gap-2">
+              <span className="font-medium">{t(`rating.${key}`)}</span>
+              <div className="flex gap-0.5" role="radiogroup" aria-label={t(`rating.${key}`)}>
+                {[1, 2, 3, 4, 5].map((n) => (
+                  <label key={n} className="relative cursor-pointer rounded p-0.5 has-focus-visible:outline-3">
+                    <input type="radio" name={`cat-${key}`} value={n} checked={scores[key] === n}
+                      onChange={() => setScores({ ...scores, [key]: n })} className="absolute inset-0 cursor-pointer opacity-0" />
+                    <span className="sr-only">{t('review.stars', { n: number(n) })}</span>
+                    <Star aria-hidden className={`size-6 ${n <= (scores[key] ?? 0) ? 'fill-sun text-sun' : 'text-muted'}`} />
+                  </label>
+                ))}
+              </div>
+            </div>
+          ))}
         </fieldset>
         <Field label={t('review.comment')} optional>
           {(props) => <textarea {...props} name="comment" rows={4} maxLength={2000} dir="auto" className="input" />}
