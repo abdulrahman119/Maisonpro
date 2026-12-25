@@ -170,7 +170,7 @@ function PropertyEditor({ p, agency, phone }: { p: Property | null; agency?: Pro
         <Field label={t('filter.type')}>
           {(props) => (
             <select {...props} name="type" required value={type} onChange={(e) => setType(e.target.value)} className="input">
-              <option value="" disabled />
+              <option value="" disabled>{t('form.chooseType')}</option>
               {PROPERTY_TYPES.map((v) => <option key={v} value={v}>{t(`type.${v}`)}</option>)}
             </select>
           )}
