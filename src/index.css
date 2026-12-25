@@ -15,6 +15,11 @@
   --color-ember-soft: #fae7e0;
   --color-sun: #d99100;
   --color-sun-soft: #fdf1d3;
+  --color-sea-glow: #17a2a8;
+  --shadow-soft: 0 1px 2px rgb(16 38 43 / 0.06), 0 8px 24px -12px rgb(16 38 43 / 0.18);
+  --shadow-lift: 0 2px 4px rgb(16 38 43 / 0.06), 0 22px 48px -18px rgb(10 75 84 / 0.35);
+  --shadow-glow: 0 10px 30px -8px rgb(14 110 120 / 0.55);
+  --ease-out-soft: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
 @layer base {
@@ -24,6 +29,10 @@
   button, [role='button'], summary, select { cursor: pointer; }
   :focus-visible { outline: 3px solid var(--color-sea); outline-offset: 2px; }
   ::placeholder { color: var(--color-muted); opacity: 0.8; }
+  ::selection { background: var(--color-sea-soft); color: var(--color-sea-deep); }
+  h1 { letter-spacing: -0.02em; }
+  h2 { letter-spacing: -0.01em; }
+  body { background-image: radial-gradient(1200px 500px at 110% -10%, rgb(14 110 120 / 0.06), transparent 60%); }
 }
 
 @layer components {
@@ -33,26 +42,31 @@
       transition-colors disabled:pointer-events-none disabled:opacity-55;
   }
   .btn svg { @apply size-[1.15em] shrink-0; }
-  .btn-primary { @apply bg-sea text-white hover:bg-sea-deep; }
-  .btn-secondary { @apply border border-line bg-white text-ink hover:border-sea hover:text-sea; }
+  .btn { @apply active:scale-[0.98]; }
+  .btn-primary {
+    @apply text-white shadow-(--shadow-glow) hover:-translate-y-0.5;
+    background: linear-gradient(135deg, var(--color-sea-glow), var(--color-sea) 45%, var(--color-sea-deep));
+  }
+  .btn-primary:hover { filter: brightness(1.06); }
+  .btn-secondary { @apply border border-line bg-white text-ink shadow-(--shadow-soft) hover:-translate-y-0.5 hover:border-sea hover:text-sea; }
   .btn-quiet { @apply text-sea hover:bg-sea-soft; }
   .btn-danger { @apply text-ember hover:bg-ember-soft; }
   .btn-small { @apply min-h-9 px-3 py-1 text-sm; }
   .input {
-    @apply min-h-11 w-full rounded-lg border border-line bg-white px-3 py-2 text-ink
-      hover:border-muted focus:border-sea focus:outline-2 focus:outline-sea/30;
+    @apply min-h-11 w-full rounded-xl border border-line bg-white px-3.5 py-2 text-ink transition-[border-color,box-shadow]
+      hover:border-muted focus:border-sea focus:outline-none focus:ring-4 focus:ring-sea/15;
   }
   select.input { @apply pe-8; }
   .badge { @apply inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-sm font-medium; }
   .link { @apply font-medium text-sea underline underline-offset-4 hover:text-sea-deep; }
-  .panel { @apply rounded-xl border border-line bg-white; }
+  .panel { @apply rounded-2xl border border-line/80 bg-white shadow-(--shadow-soft); }
 }
 
 /* Map ---------------------------------------------------------------------- */
 .leaflet-container { font-family: inherit; background: #cfe3e6; isolation: isolate; }
 .leaflet-container a.map-link { color: var(--color-sea); }
 .leaflet-popup-content { margin: 14px 16px; font-size: 0.95rem; line-height: 1.5; }
-.leaflet-popup-content-wrapper { border-radius: 12px; }
+.leaflet-popup-content-wrapper { border-radius: 16px; box-shadow: var(--shadow-lift); }
 .map-pin { width: 0 !important; height: 0 !important; }
 .map-pin > span {
   position: absolute; bottom: 8px; left: 0; transform: translateX(-50%);
@@ -95,4 +109,12 @@ dialog::backdrop { background: rgb(16 38 43 / 0.55); }
 .drift { animation: drift 9s ease-in-out infinite; }
 .lift { transition: transform 0.25s ease, box-shadow 0.25s ease; }
 .lift:hover { transform: translateY(-3px); box-shadow: 0 18px 40px -18px rgb(16 38 43 / 0.35); }
+
+/* Surfaces ----------------------------------------------------------------- */
+.glass { background: rgb(255 255 255 / 0.82); backdrop-filter: saturate(1.6) blur(14px); -webkit-backdrop-filter: saturate(1.6) blur(14px); }
+.brand-gradient { background: linear-gradient(135deg, var(--color-sea-deep) 0%, var(--color-sea) 55%, #0b5963 100%); }
+.dot-grid { background-image: radial-gradient(rgb(255 255 255 / 0.14) 1px, transparent 1px); background-size: 22px 22px; }
+.scroll-soft { scrollbar-width: thin; scrollbar-color: var(--color-line) transparent; }
+.card-zoom img { transition: transform 0.6s var(--ease-out-soft); }
+.group:hover .card-zoom img { transform: scale(1.05); }
 

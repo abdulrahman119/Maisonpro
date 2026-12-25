@@ -218,7 +218,7 @@ export default function Home() {
   useTitle(undefined)
   return (
     <>
-      <div className="relative isolate overflow-hidden bg-sea-deep text-white">
+      <div className="relative isolate overflow-hidden brand-gradient text-white">
         <span aria-hidden className="drift pointer-events-none absolute -end-24 -top-24 -z-10 size-96 rounded-full bg-sea/60 blur-3xl" />
         <span aria-hidden className="drift pointer-events-none absolute -bottom-32 start-10 -z-10 size-80 rounded-full bg-sun/25 blur-3xl [animation-delay:-4s]" />
         <div className="page py-12 lg:py-20">
@@ -322,7 +322,7 @@ export default function Home() {
       </section>
 
       <section className="page mb-16 mt-16 lg:mt-20" aria-labelledby="cta-title">
-        <div className="relative isolate flex flex-wrap items-center justify-between gap-8 overflow-hidden rounded-3xl bg-sea-deep p-8 text-white sm:p-12">
+        <div className="relative isolate flex flex-wrap items-center justify-between gap-8 overflow-hidden rounded-3xl brand-gradient p-8 text-white shadow-(--shadow-lift) sm:p-12">
           <span aria-hidden className="drift pointer-events-none absolute -end-16 -top-16 -z-10 size-72 rounded-full bg-sun/30 blur-3xl" />
           <div className="max-w-2xl">
             <h2 id="cta-title" className="text-2xl font-bold sm:text-3xl">{t('home.ctaTitle')}</h2>
