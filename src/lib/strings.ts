@@ -64,6 +64,9 @@ export const strings = {
   'home.categories': ['خدمات لمنزلك', 'Services pour votre maison', 'Services for your home'],
   'home.seeAll': ['عرض الكل', 'Tout voir', 'See all'],
   'home.featured': ['عقارات مميزة', 'Biens à la une', 'Featured properties'],
+  'home.exploreTitle': ['ابحث على الخريطة', 'Explorer sur la carte', 'Explore on the map'],
+  'home.exploreText': ['أحدث العقارات مع أسعارها ومواقعها الحقيقية', 'Les derniers biens avec leurs prix et leur emplacement réel', 'The latest properties with their real prices and locations'],
+  'home.viewListing': ['عرض العقار', 'Voir le bien', 'View property'],
   'home.featuredText': [
     'عقارات أبرزتها إدارة MISONPRO',
     'Biens mis en avant par l’équipe MISONPRO',
