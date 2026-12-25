@@ -132,6 +132,17 @@ export function searchProviders(f: { q?: string; region?: string; kind?: string 
 // Featured and trusted -------------------------------------------------------
 // Featured listings are the ones an admin has promoted and whose period has not ended.
 const nowIso = () => new Date().toISOString()
+// Real totals from the database, shown only when there is something to count.
+export async function getPlatformCounts() {
+  const count = (query: PromiseLike<{ count: number | null; error: { message: string } | null }>) =>
+    query.then(({ count, error }) => { if (error) throw error; return count ?? 0 })
+  const [properties, services, providers] = await Promise.all([
+    count(supabase.from('properties').select('id', { count: 'exact', head: true }).eq('status', 'published')),
+    count(supabase.from('services').select('id', { count: 'exact', head: true }).eq('status', 'published')),
+    count(supabase.from('providers').select('id', { count: 'exact', head: true }).eq('is_verified', true).eq('is_suspended', false)),
+  ])
+  return { properties, services, providers }
+}
 export const getFeaturedProperties = () =>
   rows<PropertyCard[]>(supabase.from('properties').select(PROPERTY_CARD).eq('status', 'published')
     .gt('featured_until', nowIso()).order('featured_until', { ascending: false }).limit(6))

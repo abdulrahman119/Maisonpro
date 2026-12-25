@@ -1,14 +1,17 @@
 import { useQuery } from '@tanstack/react-query'
-import { KeyRound, Search, Tag, Wrench, type LucideIcon } from 'lucide-react'
+import { Armchair, BadgeCheck, KeyRound, LocateFixed, MessageCircle, Search, ShieldCheck, Tag, Wrench, Zap, type LucideIcon } from 'lucide-react'
 import { useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { CategoryIcon, Grid, PropertyCard, ProviderCard, ServiceCard, sortedMedia } from '../components/Cards'
 import { BaseMap, FitTo, Pin } from '../components/Map'
 import { Empty, Field, Loaded } from '../components/ui'
 import {
-  getFeaturedProperties, getFeaturedServices, getRegionCounts, getTrustedProviders, publicUrl, searchProperties, searchServices,
+  getFeaturedProperties, getFeaturedServices, getPlatformCounts, getRegionCounts, getTrustedProviders, publicUrl,
+  searchProperties, searchServices,
 } from '../lib/api'
+import { locateUser } from '../lib/geo'
 import { useI18n, useTitle } from '../lib/i18n'
+import type { StringKey } from '../lib/strings'
 import { useCategories, useRegions } from '../lib/session'
 import type { PropertyCard as PropertyCardData } from '../lib/types'
 
@@ -126,18 +129,82 @@ function CountryMap() {
   )
 }
 
-const Section = ({ title, more, children }: { title: string; more?: string; children: ReactNode }) => {
+const Section = ({ id, title, text, more, children }: { id?: string; title: string; text?: string; more?: string; children: ReactNode }) => {
   const { t } = useI18n()
   return (
-    <section className="page mt-14">
-      <div className="mb-5 flex items-baseline justify-between gap-4">
-        <h2 className="text-2xl">{title}</h2>
+    <section className="page mt-16 lg:mt-20" aria-labelledby={id}>
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 id={id} className="text-2xl font-bold sm:text-3xl">{title}</h2>
+          {text && <p className="mt-1 text-muted">{text}</p>}
+        </div>
         {more && <Link to={more} className="link shrink-0">{t('home.seeAll')}</Link>}
       </div>
       {children}
     </section>
   )
 }
+
+/** Live totals straight from the database. A total is shown only when it is above zero. */
+function PlatformStats() {
+  const { t, number } = useI18n()
+  const { data } = useQuery({ queryKey: ['platform-counts'], queryFn: getPlatformCounts })
+  if (!data || (!data.properties && !data.services && !data.providers)) return null
+  const items: [number, StringKey][] = [
+    [data.properties, 'home.statProperties'], [data.services, 'home.statServices'], [data.providers, 'home.statProviders'],
+  ]
+  return (
+    <ul className="page -mt-8 grid grid-cols-3 gap-3 sm:gap-5" aria-label={t('home.kicker')}>
+      {items.filter(([n]) => n > 0).map(([n, label]) => (
+        <li key={label} className="panel lift px-4 py-5 text-center sm:py-7">
+          <p className="text-2xl font-bold text-sea-deep sm:text-4xl" dir="ltr">{number(n)}</p>
+          <p className="mt-1 text-sm text-muted sm:text-base">{t(label)}</p>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+function QuickActions() {
+  const { t } = useI18n()
+  const navigate = useNavigate()
+  const [error, setError] = useState<StringKey>()
+  const [locating, setLocating] = useState(false)
+  const nearMe = () => {
+    setError(undefined)
+    setLocating(true)
+    locateUser()
+      .then((at) => navigate(`/properties?near=${at.lat.toFixed(5)},${at.lng.toFixed(5)},10`))
+      .catch((key: StringKey) => setError(key))
+      .finally(() => setLocating(false))
+  }
+  const chip = 'inline-flex min-h-11 items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-2 text-sm font-semibold text-white backdrop-blur transition hover:bg-white hover:text-sea-deep focus-visible:outline-3 focus-visible:outline-sun'
+  return (
+    <div className="reveal reveal-3 mt-6">
+      <p className="mb-2 text-sm text-white/70">{t('home.quickTitle')}</p>
+      <div className="flex flex-wrap gap-2">
+        <button type="button" className={chip} onClick={nearMe} disabled={locating}>
+          <LocateFixed className="size-4" aria-hidden />{t('map.nearMe')}
+        </button>
+        <Link to="/properties?purpose=sale" className={chip}><Tag className="size-4" aria-hidden />{t('nav.sale')}</Link>
+        <Link to="/properties?purpose=rent" className={chip}><KeyRound className="size-4" aria-hidden />{t('nav.rent')}</Link>
+        <Link to="/services" className={chip}><Wrench className="size-4" aria-hidden />{t('provider.services')}</Link>
+      </div>
+      {error && <p role="alert" className="mt-3 text-sm text-sun">{t(error)}</p>}
+    </div>
+  )
+}
+
+const WHY: { icon: LucideIcon; title: StringKey; text: StringKey }[] = [
+  { icon: ShieldCheck, title: 'home.why1', text: 'home.why1Text' },
+  { icon: BadgeCheck, title: 'home.why2', text: 'home.why2Text' },
+  { icon: MessageCircle, title: 'home.why3', text: 'home.why3Text' },
+]
+const STEPS: { title: StringKey; text: StringKey }[] = [
+  { title: 'home.step1', text: 'home.step1Text' },
+  { title: 'home.step2', text: 'home.step2Text' },
+  { title: 'home.step3', text: 'home.step3Text' },
+]
 
 export default function Home() {
   const { t, name } = useI18n()
@@ -152,28 +219,24 @@ export default function Home() {
   return (
     <>
       <div className="relative isolate overflow-hidden bg-sea-deep text-white">
-        <span aria-hidden className="pointer-events-none absolute -end-24 -top-24 -z-10 size-96 rounded-full bg-sea/60 blur-3xl" />
-        <span aria-hidden className="pointer-events-none absolute -bottom-32 start-10 -z-10 size-80 rounded-full bg-sun/25 blur-3xl" />
-        <div className="page py-10 lg:py-14">
-          <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-sm font-medium">
+        <span aria-hidden className="drift pointer-events-none absolute -end-24 -top-24 -z-10 size-96 rounded-full bg-sea/60 blur-3xl" />
+        <span aria-hidden className="drift pointer-events-none absolute -bottom-32 start-10 -z-10 size-80 rounded-full bg-sun/25 blur-3xl [animation-delay:-4s]" />
+        <div className="page py-12 lg:py-20">
+          <p className="reveal mb-4 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-sm font-medium">
             <span className="size-2 rounded-full bg-sun" aria-hidden />{t('home.kicker')}
           </p>
-          <h1 className="max-w-3xl text-4xl font-bold leading-tight sm:text-5xl lg:text-6xl">{t('home.title')}</h1>
-          <p className="mt-4 max-w-2xl text-lg text-white/80">{t('home.lead')}</p>
-          <div className="mt-8 rounded-2xl bg-white p-4 text-ink shadow-2xl shadow-black/30 ring-1 ring-white/10 sm:p-5">
+          <h1 className="reveal reveal-2 max-w-3xl text-4xl font-bold leading-[1.15] sm:text-5xl lg:text-6xl">{t('home.title')}</h1>
+          <p className="reveal reveal-2 mt-5 max-w-2xl text-lg text-white/80">{t('home.lead')}</p>
+          <div className="reveal reveal-3 mt-8 rounded-2xl bg-white p-4 text-ink shadow-2xl shadow-black/30 ring-1 ring-white/10 sm:p-5">
             <SearchPanel />
           </div>
+          <QuickActions />
         </div>
       </div>
 
-      <section className="page mt-10 lg:mt-14" aria-labelledby="explore-title">
-        <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h2 id="explore-title" className="text-2xl font-bold">{t('home.exploreTitle')}</h2>
-            <p className="mt-1 text-muted">{t('home.exploreText')}</p>
-          </div>
-          <Link to="/properties" className="link shrink-0">{t('home.seeAll')}</Link>
-        </div>
+      <PlatformStats />
+
+      <Section id="explore-title" title={t('home.exploreTitle')} text={t('home.exploreText')} more="/properties">
         <Loaded query={latest}>
           {({ items }) => items.length ? (
             <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] lg:items-start">
@@ -184,54 +247,54 @@ export default function Home() {
                 <ListingsMap items={items} />
               </div>
             </div>
-          ) : <CountryMap />}
+          ) : (
+            <div className="grid gap-6">
+              <Empty title={t('home.empty')} hint={t('home.emptyHint')}>
+                <Link to="/account/properties/new" className="btn btn-primary">{t('nav.addListing')}</Link>
+              </Empty>
+              <CountryMap />
+            </div>
+          )}
         </Loaded>
+      </Section>
+
+      <section className="page mt-16 lg:mt-20" aria-labelledby="how-title">
+        <h2 id="how-title" className="mb-6 text-2xl font-bold sm:text-3xl">{t('home.howTitle')}</h2>
+        <ol className="grid gap-4 md:grid-cols-3">
+          {STEPS.map((step, i) => (
+            <li key={step.title} className="panel lift relative p-6">
+              <span className="grid size-11 place-items-center rounded-xl bg-sea-deep text-lg font-bold text-white" aria-hidden>{i + 1}</span>
+              <h3 className="mt-4 text-lg font-semibold">{t(step.title)}</h3>
+              <p className="mt-2 text-muted">{t(step.text)}</p>
+            </li>
+          ))}
+        </ol>
       </section>
 
       {Boolean(featured.data?.length || featuredServices.data?.length) && (
-        <section className="page mt-14">
-          <div className="mb-5">
-            <h2 className="text-2xl">{t('home.featured')}</h2>
-            <p className="mt-1 text-muted">{t('home.featuredText')}</p>
-          </div>
+        <Section title={t('home.featured')} text={t('home.featuredText')}>
           <Grid>
             {featured.data?.map((p) => <PropertyCard key={`p-${p.id}`} p={p} />)}
             {featuredServices.data?.map((s) => <ServiceCard key={`s-${s.id}`} s={s} />)}
           </Grid>
-        </section>
+        </Section>
       )}
 
-      <Section title={t('home.latest')} more={latest.data?.items.length ? '/properties' : undefined}>
-        <Loaded query={latest}>
-          {({ items }) => items.length
-            ? <Grid>{items.map((p) => <PropertyCard key={p.id} p={p} />)}</Grid>
-            : <Empty title={t('home.empty')} hint={t('home.emptyHint')}>
-                <Link to="/account/properties/new" className="btn btn-primary">{t('nav.addListing')}</Link>
-              </Empty>}
-        </Loaded>
-      </Section>
-
-      <Section title={t('home.categories')} more="/services">
-        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+      <Section title={t('home.categories')} text={t('home.categoriesText')} more="/services">
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
           {categories.map((c) => (
             <li key={c.id}>
-              <Link to={`/services?category=${c.id}`} className="flex h-full items-center gap-3 rounded-xl bg-salt px-4 py-4 font-medium transition-colors hover:bg-sea-soft">
-                <CategoryIcon icon={c.icon} className="size-6 shrink-0 text-sea" />{name(c)}
+              <Link to={`/services?category=${c.id}`}
+                className="lift group flex h-full items-center gap-4 rounded-2xl border border-line bg-white p-4 font-semibold hover:border-sea">
+                <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-sea-soft text-sea-deep transition-colors group-hover:bg-sea-deep group-hover:text-white">
+                  <CategoryIcon icon={c.icon} className="size-6" />
+                </span>
+                <span className="min-w-0 leading-snug">{name(c)}</span>
               </Link>
             </li>
           ))}
         </ul>
       </Section>
-
-      {Boolean(trusted.data?.length) && (
-        <section className="page mt-14">
-          <div className="mb-5">
-            <h2 className="text-2xl">{t('home.trusted')}</h2>
-            <p className="mt-1 text-muted">{t('home.trustedText')}</p>
-          </div>
-          <Grid>{trusted.data!.map((p) => <ProviderCard key={p.id} p={p} />)}</Grid>
-        </section>
-      )}
 
       {Boolean(services.data?.items.length) && (
         <Section title={t('home.latestServices')} more="/services">
@@ -239,15 +302,37 @@ export default function Home() {
         </Section>
       )}
 
-      <section className="page mt-14">
-        <div className="flex flex-wrap items-center justify-between gap-6 rounded-2xl bg-sea-soft p-6 sm:p-10">
+      {Boolean(trusted.data?.length) && (
+        <Section title={t('home.trusted')} text={t('home.trustedText')}>
+          <Grid>{trusted.data!.map((p) => <ProviderCard key={p.id} p={p} />)}</Grid>
+        </Section>
+      )}
+
+      <section className="page mt-16 lg:mt-20" aria-labelledby="why-title">
+        <h2 id="why-title" className="mb-6 text-2xl font-bold sm:text-3xl">{t('home.whyTitle')}</h2>
+        <ul className="grid gap-4 md:grid-cols-3">
+          {WHY.map(({ icon: Icon, title, text }) => (
+            <li key={title} className="panel p-6">
+              <span className="grid size-12 place-items-center rounded-xl bg-sun/15 text-ember"><Icon className="size-6" aria-hidden /></span>
+              <h3 className="mt-4 text-lg font-semibold">{t(title)}</h3>
+              <p className="mt-2 text-muted">{t(text)}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="page mb-16 mt-16 lg:mt-20" aria-labelledby="cta-title">
+        <div className="relative isolate flex flex-wrap items-center justify-between gap-8 overflow-hidden rounded-3xl bg-sea-deep p-8 text-white sm:p-12">
+          <span aria-hidden className="drift pointer-events-none absolute -end-16 -top-16 -z-10 size-72 rounded-full bg-sun/30 blur-3xl" />
           <div className="max-w-2xl">
-            <h2 className="text-2xl">{t('home.ownerTitle')}</h2>
-            <p className="mt-2">{t('home.ownerText')}</p>
+            <h2 id="cta-title" className="text-2xl font-bold sm:text-3xl">{t('home.ctaTitle')}</h2>
+            <p className="mt-2 text-white/80">{t('home.ctaText')}</p>
           </div>
           <div className="flex flex-wrap gap-3">
-            <Link to="/account/properties/new" className="btn btn-primary">{t('nav.addListing')}</Link>
-            <Link to="/account/services/new" className="btn btn-secondary">{t('account.addService')}</Link>
+            <Link to="/account/properties/new" className="btn bg-sun text-ink hover:bg-sun/90"><Zap aria-hidden />{t('nav.addListing')}</Link>
+            <Link to="/account/services/new" className="btn border border-white/30 bg-white/10 text-white hover:bg-white hover:text-sea-deep">
+              <Armchair aria-hidden />{t('account.addService')}
+            </Link>
           </div>
         </div>
       </section>
