@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import {
-  Bath, BedDouble, BrickWall, Bug, Droplets, Hammer, Heart, ImageOff, MapPin, PaintRoller, Ruler, Shield, Snowflake,
-  Sparkles, Truck, WashingMachine, Wrench, Zap, type LucideIcon,
+  Armchair, Bath, BedDouble, BrickWall, Bug, Droplets, Hammer, Heart, ImageOff, Lamp, LayoutGrid, MapPin, PaintRoller, Ruler,
+  Shield, Snowflake, Sparkles, Truck, WashingMachine, Wrench, Zap, type LucideIcon,
 } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
@@ -14,6 +14,7 @@ import { Avatar, Rating, Verified } from './ui'
 const CATEGORY_ICONS: Record<string, LucideIcon> = {
   wrench: Wrench, zap: Zap, snowflake: Snowflake, sparkles: Sparkles, paint_roller: PaintRoller, hammer: Hammer,
   brick_wall: BrickWall, washing_machine: WashingMachine, truck: Truck, droplets: Droplets, bug: Bug, shield: Shield,
+  layout_grid: LayoutGrid, armchair: Armchair, lamp: Lamp,
 }
 export function CategoryIcon({ icon, className }: { icon: string; className?: string }) {
   const Icon = CATEGORY_ICONS[icon] ?? Wrench
