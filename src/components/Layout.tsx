@@ -1,4 +1,4 @@
-import { Menu, Plus, X } from 'lucide-react'
+import { Building2, Menu, Plus, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { updateProfileDetails } from '../lib/api'
@@ -37,6 +37,20 @@ function LanguagePicker() {
       }}>
       {LANGUAGES.map((l) => <option key={l} value={l}>{LANGUAGE_NAMES[l]}</option>)}
     </select>
+  )
+}
+
+/** Signed-in owners get a one-tap way back to their listings, beside the logo. */
+function ListingsShortcut() {
+  const { t } = useI18n()
+  const { user } = useSession()
+  const { data: unread } = useUnread()
+  if (!user) return null
+  return (
+    <Link to="/account/listings" className="btn btn-secondary btn-small relative shrink-0">
+      <Building2 aria-hidden />{t('account.listings')}
+      {Boolean(unread?.length) && <span className="absolute -top-2 -end-2 size-3 rounded-full bg-ember" aria-hidden />}
+    </Link>
   )
 }
 
@@ -94,6 +108,7 @@ export function Layout() {
       <header className="glass sticky top-0 z-40 border-b border-line/70">
         <div className="page flex min-h-16 items-center gap-4">
           <Link to="/" aria-label="MISONPRO" className="shrink-0"><Logo /></Link>
+          <ListingsShortcut />
           <nav className="hidden items-center xl:flex">{links}</nav>
           <div className="ms-auto hidden items-center gap-2 md:flex"><LanguagePicker /><AccountLinks /></div>
           <button type="button" className="btn btn-quiet ms-auto md:ms-0 xl:hidden" aria-expanded={open} aria-controls="menu"
