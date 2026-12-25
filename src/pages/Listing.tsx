@@ -1,9 +1,9 @@
 import { useQuery } from '@tanstack/react-query'
-import { Check } from 'lucide-react'
+import { Bath, BedDouble, Check, Home, Ruler } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link, useParams } from 'react-router'
-import { FavoriteButton, Grid, PropertyCard, PropertySpecs, PurposeBadge, ServiceCard, useCategoryName, useRegionName } from '../components/Cards'
-import { ContactButtons, Gallery, LocationSection, RequestButton, Reviews } from '../components/Detail'
+import { FavoriteButton, Grid, PropertyCard, PurposeBadge, ServiceCard, useCategoryName, useRegionName } from '../components/Cards'
+import { ContactButtons, FactTiles, Gallery, LocationSection, RequestButton, Reviews } from '../components/Detail'
 import { Avatar, Loaded, Notice, Rating, Verified } from '../components/ui'
 import { getProperty, getProvider, getProviderProperties, getProviderServices, getService } from '../lib/api'
 import { useI18n, useTitle } from '../lib/i18n'
@@ -19,9 +19,14 @@ function useId() {
 
 function DetailLayout({ main, aside }: { main: ReactNode; aside: ReactNode }) {
   return (
-    <div className="page grid gap-8 py-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
-      <div className="min-w-0 space-y-8">{main}</div>
-      <aside><div className="panel grid gap-3 p-5 lg:sticky lg:top-4">{aside}</div></aside>
+    <div className="page grid gap-10 py-8 lg:grid-cols-[minmax(0,1fr)_23rem] lg:gap-12">
+      <div className="min-w-0 space-y-10">{main}</div>
+      <aside>
+        <div className="relative grid gap-3 overflow-hidden rounded-3xl border border-line/80 bg-white p-6 shadow-(--shadow-lift) lg:sticky lg:top-24">
+          <span aria-hidden className="absolute inset-x-0 top-0 h-1.5 brand-gradient" />
+          {aside}
+        </div>
+      </aside>
     </div>
   )
 }
@@ -30,8 +35,8 @@ const Description = ({ text }: { text: string }) => {
   const { t } = useI18n()
   return text ? (
     <section>
-      <h2 className="text-xl">{t('listing.description')}</h2>
-      <p dir="auto" className="mt-2 max-w-[70ch] whitespace-pre-line">{text}</p>
+      <h2 className="text-2xl font-bold">{t('listing.description')}</h2>
+      <p dir="auto" className="mt-3 max-w-[70ch] whitespace-pre-line text-[1.05rem] leading-8 text-ink/85">{text}</p>
     </section>
   ) : null
 }
@@ -59,7 +64,7 @@ function OwnerNotice({ status, edit }: { status: string; edit: string }) {
 }
 
 function PropertyView({ p }: { p: Property }) {
-  const { t, price, date, compact } = useI18n()
+  const { t, price, date, compact, number } = useI18n()
   const { user } = useSession()
   const regionName = useRegionName()
   useTitle(p.title)
@@ -74,16 +79,22 @@ function PropertyView({ p }: { p: Property }) {
               {p.furnished && <span className="badge bg-salt">{t('listing.furnished')}</span>}
               <Rating avg={p.rating_avg} count={p.rating_count} />
             </div>
-            <h1 dir="auto" className="mt-3 text-2xl sm:text-3xl">{p.title}</h1>
-            <div className="mt-3"><PropertySpecs p={p} /></div>
+            <h1 dir="auto" className="mt-4 text-3xl font-bold tracking-tight sm:text-4xl">{p.title}</h1>
+            <p className="mt-3 text-lg font-semibold text-sea-deep sm:hidden">{price(p)}</p>
+            <div className="mt-6"><FactTiles items={[
+              ...(p.bedrooms ? [{ icon: BedDouble, label: t('listing.bedrooms'), value: number(p.bedrooms) }] : []),
+              ...(p.bathrooms ? [{ icon: Bath, label: t('listing.bathrooms'), value: number(p.bathrooms) }] : []),
+              ...(p.area_m2 ? [{ icon: Ruler, label: t('listing.area'), value: `${number(p.area_m2)} m²` }] : []),
+              { icon: Home, label: t('filter.type'), value: t(`type.${p.type}`) },
+            ]} /></div>
             {p.published_at && <p className="mt-2 text-sm text-muted">{t('listing.published', { date: date(p.published_at) })}</p>}
           </header>
           <Description text={p.description} />
           {p.amenities.length > 0 && (
             <section>
-              <h2 className="text-xl">{t('listing.amenities')}</h2>
-              <ul className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
-                {p.amenities.map((a) => <li key={a} className="flex items-center gap-2"><Check className="size-4 text-sea" aria-hidden />{t(`amenity.${a}`)}</li>)}
+              <h2 className="text-2xl font-bold">{t('listing.amenities')}</h2>
+              <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+                {p.amenities.map((a) => <li key={a} className="flex items-center gap-3 rounded-xl bg-sea-soft/50 px-3 py-2.5 font-medium"><span className="grid size-7 place-items-center rounded-full bg-sea text-white"><Check className="size-4" aria-hidden /></span>{t(`amenity.${a}`)}</li>)}
               </ul>
             </section>
           )}
@@ -94,7 +105,7 @@ function PropertyView({ p }: { p: Property }) {
       }
       aside={
         <>
-          <p className="text-2xl font-semibold text-sea-deep">{price(p)}</p>
+          <p className="text-3xl font-bold tracking-tight text-sea-deep">{price(p)}</p>
           {p.provider ? <BusinessLink provider={p.provider} /> : p.owner && (
             <div className="flex items-center gap-3">
               <Avatar name={p.owner.full_name} path={p.owner.avatar_path} />
@@ -143,7 +154,7 @@ function ServiceView({ s }: { s: Service }) {
       }
       aside={
         <>
-          <p className="text-2xl font-semibold text-sea-deep">{servicePrice(s)}</p>
+          <p className="text-3xl font-bold tracking-tight text-sea-deep">{servicePrice(s)}</p>
           <p className="text-muted">{regionName(s.region_id)}</p>
           {s.provider && <BusinessLink provider={s.provider} />}
           {user && user.id === s.provider?.owner_id
