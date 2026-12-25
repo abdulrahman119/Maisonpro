@@ -2,10 +2,12 @@ import { useQuery } from '@tanstack/react-query'
 import { Search } from 'lucide-react'
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { CategoryIcon, Grid, PropertyCard, ServiceCard } from '../components/Cards'
+import { CategoryIcon, Grid, PropertyCard, ProviderCard, ServiceCard } from '../components/Cards'
 import { BaseMap, Pin } from '../components/Map'
 import { Choice, Empty, Field, Loaded } from '../components/ui'
-import { getRegionCounts, searchProperties, searchServices } from '../lib/api'
+import {
+  getFeaturedProperties, getFeaturedServices, getRegionCounts, getTrustedProviders, searchProperties, searchServices,
+} from '../lib/api'
 import { useI18n, useTitle } from '../lib/i18n'
 import { useCategories, useRegions } from '../lib/session'
 
@@ -90,6 +92,10 @@ export default function Home() {
   const { data: categories = [] } = useCategories()
   const latest = useQuery({ queryKey: ['properties', 'latest'], queryFn: () => searchProperties({}, 0, 6) })
   const services = useQuery({ queryKey: ['services', 'latest'], queryFn: () => searchServices({}, 0, 3) })
+  // Real rows only: a section with nothing to show is hidden rather than filled with placeholders.
+  const featured = useQuery({ queryKey: ['properties', 'featured'], queryFn: getFeaturedProperties })
+  const featuredServices = useQuery({ queryKey: ['services', 'featured'], queryFn: getFeaturedServices })
+  const trusted = useQuery({ queryKey: ['providers', 'trusted'], queryFn: getTrustedProviders })
   useTitle(undefined)
   return (
     <>
@@ -103,6 +109,19 @@ export default function Home() {
         </div>
         <CountryMap />
       </div>
+
+      {Boolean(featured.data?.length || featuredServices.data?.length) && (
+        <section className="page mt-14">
+          <div className="mb-5">
+            <h2 className="text-2xl">{t('home.featured')}</h2>
+            <p className="mt-1 text-muted">{t('home.featuredText')}</p>
+          </div>
+          <Grid>
+            {featured.data?.map((p) => <PropertyCard key={`p-${p.id}`} p={p} />)}
+            {featuredServices.data?.map((s) => <ServiceCard key={`s-${s.id}`} s={s} />)}
+          </Grid>
+        </section>
+      )}
 
       <Section title={t('home.latest')} more={latest.data?.items.length ? '/properties' : undefined}>
         <Loaded query={latest}>
@@ -125,6 +144,16 @@ export default function Home() {
           ))}
         </ul>
       </Section>
+
+      {Boolean(trusted.data?.length) && (
+        <section className="page mt-14">
+          <div className="mb-5">
+            <h2 className="text-2xl">{t('home.trusted')}</h2>
+            <p className="mt-1 text-muted">{t('home.trustedText')}</p>
+          </div>
+          <Grid>{trusted.data!.map((p) => <ProviderCard key={p.id} p={p} />)}</Grid>
+        </section>
+      )}
 
       {Boolean(services.data?.items.length) && (
         <Section title={t('home.latestServices')} more="/services">

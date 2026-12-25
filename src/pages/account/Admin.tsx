@@ -3,7 +3,7 @@ import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { Empty, ErrorNotice, Loaded, Spinner, StatusBadge, Verified } from '../../components/ui'
 import {
-  adminListListings, adminListProviders, adminListUsers, adminSetRole, adminSuspendListing, adminUpdateProvider, type ListingTable,
+  adminListListings, adminListProviders, adminListUsers, adminSetFeatured, adminSetRole, adminSuspendListing, adminUpdateProvider, type ListingTable,
 } from '../../lib/api'
 import { useI18n, useTitle } from '../../lib/i18n'
 import { useSession } from '../../lib/session'
@@ -120,6 +120,7 @@ function ListingsTable({ table }: { table: ListingTable }) {
   const { t, date } = useI18n()
   const query = useQuery({ queryKey: ['admin', table], queryFn: () => adminListListings(table) })
   const suspend = useAdminAction((x: { id: string; suspended: boolean }) => adminSuspendListing(table, x.id, x.suspended))
+  const feature = useAdminAction((x: { id: string; until: string | null }) => adminSetFeatured(table, x.id, x.until))
   return (
     <div className="space-y-4">
       <ErrorNotice error={suspend.error} />
@@ -133,6 +134,20 @@ function ListingsTable({ table }: { table: ListingTable }) {
                   <p className="text-muted">{date(item.created_at)}</p>
                 </div>
                 <StatusBadge status={item.status} label={t(`status.${item.status}`)} />
+                {item.featured_until && new Date(item.featured_until) > new Date() && (
+                  <span className="badge bg-ember-soft text-ember">{t('admin.featuredUntil', { d: date(item.featured_until) })}</span>
+                )}
+                {item.status === 'published' && (
+                  <button type="button" className="btn btn-small btn-secondary" disabled={feature.isPending}
+                    onClick={() => feature.mutate({
+                      id: item.id,
+                      until: item.featured_until && new Date(item.featured_until) > new Date()
+                        ? null
+                        : new Date(Date.now() + 30 * 24 * 3600 * 1000).toISOString(),
+                    })}>
+                    {t(item.featured_until && new Date(item.featured_until) > new Date() ? 'admin.unfeature' : 'admin.feature')}
+                  </button>
+                )}
                 <button type="button" className={`btn btn-small ${item.status === 'suspended' ? 'btn-secondary' : 'btn-danger'}`} disabled={suspend.isPending}
                   onClick={() => suspend.mutate({ id: item.id, suspended: item.status !== 'suspended' })}>{t(item.status === 'suspended' ? 'admin.restore' : 'admin.suspend')}</button>
               </li>

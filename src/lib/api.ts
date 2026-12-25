@@ -12,13 +12,13 @@ const PERSON = 'id,full_name,avatar_path'
 const PROVIDER_SUMMARY = 'id,owner_id,name,logo_path,is_verified,phone,whatsapp,rating_avg,rating_count'
 const PROPERTY_PIN = 'id,title,purpose,price,currency,rent_period,lat,lng'
 const PROPERTY_CARD =
-  `${PROPERTY_PIN},type,bedrooms,bathrooms,area_m2,region_id,neighborhood,status,rating_avg,rating_count,published_at,media(id,storage_path,position)`
+  `${PROPERTY_PIN},type,bedrooms,bathrooms,area_m2,region_id,neighborhood,status,rating_avg,rating_count,published_at,featured_until,media(id,storage_path,position)`
 const PROPERTY_FULL =
   `${PROPERTY_CARD},owner_id,provider_id,description,furnished,amenities,address,contact_phone,`
   + `owner:profiles!properties_owner_id_fkey(${PERSON}),provider:providers!properties_provider_id_fkey(${PROVIDER_SUMMARY})`
 const SERVICE_PIN = 'id,title,price_type,price,currency,lat,lng'
 const SERVICE_BASE =
-  `${SERVICE_PIN},category_id,region_id,status,rating_avg,rating_count,published_at,media(id,storage_path,position)`
+  `${SERVICE_PIN},category_id,region_id,status,rating_avg,rating_count,published_at,featured_until,media(id,storage_path,position)`
 const SERVICE_CARD = `${SERVICE_BASE},provider:providers!services_provider_id_fkey(id,name,is_verified)`
 const SERVICE_FULL =
   `${SERVICE_BASE},provider_id,description,address,provider:providers!services_provider_id_fkey(${PROVIDER_SUMMARY})`
@@ -54,6 +54,8 @@ export interface PropertyFilters extends CommonFilters {
   minPrice?: number
   maxPrice?: number
   bedrooms?: number
+  minArea?: number
+  maxArea?: number
   sort?: string
 }
 export interface ServiceFilters extends CommonFilters { category?: string }
@@ -71,6 +73,8 @@ function propertyQuery(f: PropertyFilters, columns: string) {
   if (f.minPrice) query = query.gte('price', f.minPrice)
   if (f.maxPrice) query = query.lte('price', f.maxPrice)
   if (f.bedrooms) query = query.gte('bedrooms', f.bedrooms)
+  if (f.minArea) query = query.gte('area_m2', f.minArea)
+  if (f.maxArea) query = query.lte('area_m2', f.maxArea)
   if (f.q) query = query.ilike('search_text', containing(f.q))
   if (f.area) {
     query = query.gte('lat', f.area.south).lte('lat', f.area.north).gte('lng', f.area.west).lte('lng', f.area.east)
@@ -124,6 +128,20 @@ export function searchProviders(f: { q?: string; region?: string; kind?: string 
     query.order('is_verified', { ascending: false }).order('rating_avg', { ascending: false }).order('id')
       .range(offset, offset + limit - 1))
 }
+
+// Featured and trusted -------------------------------------------------------
+// Featured listings are the ones an admin has promoted and whose period has not ended.
+const nowIso = () => new Date().toISOString()
+export const getFeaturedProperties = () =>
+  rows<PropertyCard[]>(supabase.from('properties').select(PROPERTY_CARD).eq('status', 'published')
+    .gt('featured_until', nowIso()).order('featured_until', { ascending: false }).limit(6))
+export const getFeaturedServices = () =>
+  rows<ServiceCard[]>(supabase.from('services').select(SERVICE_CARD).eq('status', 'published')
+    .gt('featured_until', nowIso()).order('featured_until', { ascending: false }).limit(4))
+// Only businesses an admin has verified and that are not suspended.
+export const getTrustedProviders = () =>
+  rows<Provider[]>(supabase.from('providers').select('*').eq('is_verified', true).eq('is_suspended', false)
+    .order('rating_avg', { ascending: false }).order('id').limit(8))
 
 // Listings -------------------------------------------------------------------
 export const getProperty = (id: string) =>
@@ -327,9 +345,15 @@ export const adminListProviders = () =>
 export const adminUpdateProvider = (id: string, verified: boolean, suspended: boolean) =>
   rows(supabase.rpc('admin_update_provider', { p_provider_id: id, p_verified: verified, p_suspended: suspended }))
 export const adminListListings = async (table: ListingTable) =>
-  rows<{ id: string; title: string; status: ListingStatus; created_at: string }[]>(
-    supabase.from(table).select('id,title,status,created_at').neq('status', 'draft')
+  rows<{ id: string; title: string; status: ListingStatus; created_at: string; featured_until: string | null }[]>(
+    supabase.from(table).select('id,title,status,created_at,featured_until').neq('status', 'draft')
       .order('created_at', { ascending: false }).limit(200))
+// until = an ISO time to feature the listing until, or null to stop featuring it.
+export const adminSetFeatured = (table: ListingTable, id: string, until: string | null) =>
+  rows(supabase.rpc(table === 'properties' ? 'admin_set_property_featured' : 'admin_set_service_featured',
+    table === 'properties'
+      ? { p_property_id: id, p_until: until }
+      : { p_service_id: id, p_until: until }))
 export const adminSuspendListing = (table: ListingTable, id: string, suspended: boolean) =>
   rows(supabase.rpc('admin_set_listing_suspended', {
     p_property_id: table === 'properties' ? id : null,
