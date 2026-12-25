@@ -24,7 +24,7 @@ export default function Messages() {
           if (!conversations.length) return <Empty title={t('message.none')} hint={t('message.noneHint')} />
           const current = conversations.find((c) => c.id === id)
           return (
-            <div className="panel grid overflow-hidden md:h-[70dvh] md:min-h-96 md:grid-cols-[18rem_minmax(0,1fr)]">
+            <div className="panel grid grid-cols-1 overflow-hidden md:h-[70dvh] md:min-h-96 md:grid-cols-[18rem_minmax(0,1fr)]">
               <ul className={`divide-y divide-line overflow-y-auto border-line md:border-e ${current ? 'max-md:hidden' : ''}`}>
                 {conversations.map((c) => (
                   <li key={c.id}>
@@ -90,7 +90,7 @@ function Thread({ c, name }: { c: Conversation; name: string }) {
   const Back = dir === 'rtl' ? ArrowRight : ArrowLeft
 
   return (
-    <div className="flex min-h-0 flex-col max-md:h-[72dvh]">
+    <div className="flex min-h-0 min-w-0 flex-col max-md:h-[72dvh]">
       <header className="flex items-center gap-2 border-b border-line p-3">
         <Link to="/account/messages" aria-label={t('message.back')} className="btn btn-quiet btn-small md:hidden"><Back /></Link>
         <div className="min-w-0">
@@ -120,7 +120,7 @@ function Thread({ c, name }: { c: Conversation; name: string }) {
         <ErrorNotice error={send.error} />
         <div className="flex items-end gap-2">
           <textarea name="body" rows={1} required maxLength={4000} dir="auto" aria-label={t('message.write')} placeholder={t('message.write')}
-            className="input max-h-40 field-sizing-content resize-none"
+            className="input min-w-0 max-h-40 field-sizing-content resize-none"
             onKeyDown={(e) => {
               if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
                 e.preventDefault()
