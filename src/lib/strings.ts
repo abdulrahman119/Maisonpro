@@ -47,6 +47,7 @@ export const strings = {
   'common.home': ['الصفحة الرئيسية', 'Page d’accueil', 'Home page'],
 
   // Home
+  'home.kicker': ['عقارات وخدمات منزلية في جيبوتي', 'Immobilier et services à domicile à Djibouti', 'Property and home services in Djibouti'],
   'home.title': ['ابحث عن بيتك في جيبوتي', 'Trouvez votre logement à Djibouti', 'Find your home in Djibouti'],
   'home.lead': [
     'عقارات للبيع والإيجار ومهنيون للمنزل، على خريطة واحدة.',
