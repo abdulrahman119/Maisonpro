@@ -1,10 +1,10 @@
 import { useQuery } from '@tanstack/react-query'
-import { Search } from 'lucide-react'
-import { useState, type FormEvent, type ReactNode } from 'react'
+import { KeyRound, Search, Tag, Wrench, type LucideIcon } from 'lucide-react'
+import { useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { CategoryIcon, Grid, PropertyCard, ProviderCard, ServiceCard } from '../components/Cards'
 import { BaseMap, Pin } from '../components/Map'
-import { Choice, Empty, Field, Loaded } from '../components/ui'
+import { Empty, Field, Loaded } from '../components/ui'
 import {
   getFeaturedProperties, getFeaturedServices, getRegionCounts, getTrustedProviders, searchProperties, searchServices,
 } from '../lib/api'
@@ -13,27 +13,53 @@ import { useCategories, useRegions } from '../lib/session'
 
 type Goal = 'sale' | 'rent' | 'services'
 
+const GOALS: { value: Goal; label: 'nav.sale' | 'nav.rent' | 'provider.services'; icon: LucideIcon }[] = [
+  { value: 'sale', label: 'nav.sale', icon: Tag },
+  { value: 'rent', label: 'nav.rent', icon: KeyRound },
+  { value: 'services', label: 'provider.services', icon: Wrench },
+]
+
 function SearchPanel() {
   const { t, name } = useI18n()
   const navigate = useNavigate()
   const { data: regions = [] } = useRegions()
   const [goal, setGoal] = useState<Goal>('sale')
-  const submit = (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault()
-    const form = new FormData(e.currentTarget)
+  const formRef = useRef<HTMLFormElement>(null)
+
+  // Opens the matching results page for the current region and keyword.
+  const open = (next: Goal) => {
+    const form = formRef.current ? new FormData(formRef.current) : null
     const params = new URLSearchParams()
-    if (goal !== 'services') params.set('purpose', goal)
+    if (next !== 'services') params.set('purpose', next)
     for (const key of ['region', 'q']) {
-      const value = String(form.get(key)).trim()
+      const value = String(form?.get(key) ?? '').trim()
       if (value) params.set(key, value)
     }
-    navigate(`${goal === 'services' ? '/services' : '/properties'}?${params}`)
+    navigate(`${next === 'services' ? '/services' : '/properties'}?${params}`)
   }
+  // Tapping a tab shows its results right away; the button still works for region and keyword changes.
+  const choose = (next: Goal) => {
+    setGoal(next)
+    open(next)
+  }
+
   return (
-    <form role="search" onSubmit={submit} className="space-y-4">
-      <Choice label={t('home.searchFor')} name="goal" value={goal} onChange={setGoal} options={[
-        { value: 'sale', label: t('nav.sale') }, { value: 'rent', label: t('nav.rent') }, { value: 'services', label: t('provider.services') },
-      ]} />
+    <form ref={formRef} role="search" onSubmit={(e: FormEvent<HTMLFormElement>) => { e.preventDefault(); open(goal) }} className="space-y-4">
+      <fieldset>
+        <legend className="mb-2 font-medium">{t('home.searchFor')}</legend>
+        <div role="radiogroup" className="grid grid-cols-3 gap-2 rounded-xl bg-salt p-1.5">
+          {GOALS.map(({ value, label, icon: Icon }) => {
+            const active = goal === value
+            return (
+              <label key={value} className={`flex cursor-pointer flex-col items-center gap-1 rounded-lg px-2 py-2.5 text-sm font-semibold transition-colors has-focus-visible:outline-3 has-focus-visible:outline-sea ${active ? 'bg-sea-deep text-white shadow-md shadow-sea-deep/30' : 'text-ink hover:bg-white'}`}>
+                <input type="radio" name="goal" value={value} checked={active} onChange={() => {}} onClick={() => choose(value)} className="sr-only" />
+                <Icon className="size-5" aria-hidden />
+                {t(label)}
+              </label>
+            )
+          })}
+        </div>
+      </fieldset>
       <Field label={t('filter.region')}>
         {(props) => (
           <select {...props} name="region" className="input">
