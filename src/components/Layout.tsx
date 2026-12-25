@@ -40,14 +40,14 @@ function LanguagePicker() {
   )
 }
 
-/** Signed-in owners get a one-tap way back to their listings, beside the logo. */
+/** One tap to "إعلاناتي", beside the logo, for everyone. Visitors are sent to sign in first. */
 function ListingsShortcut() {
   const { t } = useI18n()
   const { user } = useSession()
   const { data: unread } = useUnread()
-  if (!user) return null
+  const to = user ? '/account/listings' : '/login?next=%2Faccount%2Flistings'
   return (
-    <Link to="/account/listings" className="btn btn-secondary btn-small relative shrink-0">
+    <Link to={to} className="btn btn-secondary btn-small relative shrink-0">
       <Building2 aria-hidden />{t('account.listings')}
       {Boolean(unread?.length) && <span className="absolute -top-2 -end-2 size-3 rounded-full bg-ember" aria-hidden />}
     </Link>

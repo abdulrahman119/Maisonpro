@@ -3,7 +3,7 @@ import { Bath, BedDouble, Check, Home, Ruler } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link, useParams } from 'react-router'
 import { FavoriteButton, Grid, PropertyCard, PurposeBadge, ServiceCard, useCategoryName, useRegionName } from '../components/Cards'
-import { ContactButtons, FactTiles, Gallery, LocationSection, RequestButton, Reviews } from '../components/Detail'
+import { ContactButtons, FactTiles, Gallery, LocationSection, ReportButton, RequestButton, Reviews } from '../components/Detail'
 import { Avatar, Loaded, Notice, Rating, Verified } from '../components/ui'
 import { getProperty, getProvider, getProviderProperties, getProviderServices, getService } from '../lib/api'
 import { useI18n, useTitle } from '../lib/i18n'
@@ -101,6 +101,7 @@ function PropertyView({ p }: { p: Property }) {
           <LocationSection at={p} tone={p.purpose} label={compact(p.price)}
             address={[p.address, p.neighborhood, regionName(p.region_id)].filter(Boolean).join(' · ')} />
           <Reviews target="property" id={p.id} />
+          <div className="border-t border-line pt-4"><ReportButton target={{ property_id: p.id }} /></div>
         </>
       }
       aside={
@@ -150,6 +151,7 @@ function ServiceView({ s }: { s: Service }) {
               address={[s.address, regionName(s.region_id)].filter(Boolean).join(' · ')} />
           )}
           <Reviews target="service" id={s.id} />
+          <div className="border-t border-line pt-4"><ReportButton target={{ service_id: s.id }} /></div>
         </>
       }
       aside={
@@ -202,6 +204,7 @@ function ProviderView({ p }: { p: Provider }) {
               address={[p.address, regionName(p.region_id)].filter(Boolean).join(' · ')} />
           )}
           <Reviews target="provider" id={p.id} />
+          <div className="border-t border-line pt-4"><ReportButton target={{ provider_id: p.id }} /></div>
         </>
       }
       aside={user?.id === p.owner_id

@@ -3,15 +3,15 @@ import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { Empty, ErrorNotice, Loaded, Spinner, StatusBadge, Verified } from '../../components/ui'
 import {
-  adminListListings, adminListProviders, adminListUsers, adminReviewListing, adminSetFeatured, adminSetRole, adminSuspendListing, adminUpdateProvider, type ListingTable,
+  adminListListings, adminListProviders, adminListUsers, adminReviewListing, adminSetFeatured, adminSetRole, adminSuspendListing, adminUpdateProvider, getReports, setReportStatus, type ListingTable,
 } from '../../lib/api'
 import { useI18n, useTitle } from '../../lib/i18n'
 import { useSession } from '../../lib/session'
-import type { Role } from '../../lib/types'
+import type { Report, ReportStatus, Role } from '../../lib/types'
 import NotFound from '../NotFound'
 import { DocumentLink } from './Business'
 
-const TABS = ['users', 'providers', 'properties', 'services'] as const
+const TABS = ['users', 'providers', 'properties', 'services', 'reports'] as const
 
 /** Hiding this page is a convenience. The database checks the admin role again on every call. */
 export default function Admin() {
@@ -35,7 +35,7 @@ export default function Admin() {
           </button>
         ))}
       </div>
-      {tab === 'users' ? <Users /> : tab === 'providers' ? <Businesses /> : <ListingsTable key={tab} table={tab} />}
+      {tab === 'users' ? <Users /> : tab === 'providers' ? <Businesses /> : tab === 'reports' ? <Reports /> : <ListingsTable key={tab} table={tab} />}
     </>
   )
 }
@@ -168,6 +168,70 @@ function ListingsTable({ table }: { table: ListingTable }) {
             ))}
           </ul>
         ) : <Empty title={t('admin.empty')} />}
+      </Loaded>
+    </div>
+  )
+}
+
+const REPORT_STATUSES: ReportStatus[] = ['open', 'resolved', 'dismissed']
+
+/** Reports from anyone about listings or providers. Admins read them here and act on them. */
+function Reports() {
+  const { t, date } = useI18n()
+  const [status, setStatus] = useState<ReportStatus>('open')
+  const query = useQuery({ queryKey: ['admin', 'reports', status], queryFn: () => getReports(status) })
+  const resolve = useAdminAction(({ id, next }: { id: string; next: ReportStatus }) => setReportStatus(id, next))
+  const suspend = useAdminAction((x: { table: ListingTable; id: string }) => adminSuspendListing(x.table, x.id, true))
+  return (
+    <div className="space-y-4">
+      <div role="group" aria-label={t('admin.reports')} className="flex flex-wrap gap-1.5">
+        {REPORT_STATUSES.map((key) => (
+          <button key={key} type="button" aria-pressed={status === key} onClick={() => setStatus(key)}
+            className={`min-h-9 rounded-xl px-3 text-sm font-semibold transition ${status === key ? 'bg-sea-soft text-sea-deep' : 'text-muted hover:text-ink'}`}>
+            {key === 'open' ? t('admin.reportOpen') : key === 'resolved' ? t('admin.reportResolved') : t('admin.reportDismissed')}
+          </button>
+        ))}
+      </div>
+      <ErrorNotice error={resolve.error ?? suspend.error} />
+      <Loaded query={query}>
+        {(items: Report[]) => items.length ? (
+          <ul className="space-y-3">
+            {items.map((r) => {
+              const target = r.property ?? r.service
+              const table: ListingTable | null = r.property ? 'properties' : r.service ? 'services' : null
+              const label = target ? target.title : (r.provider?.name ?? '')
+              const href = r.provider_id ? `/providers/${r.provider_id}` : table && target ? `/${table}/${target.id}` : undefined
+              return (
+                <li key={r.id} className="panel space-y-3 p-4">
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="text-sm text-muted">{date(r.created_at)} · {t(`report.${r.reason}`)}</p>
+                      <h2 className="text-base">
+                        {href ? <Link to={href} dir="auto" className="hover:text-sea">{label}</Link> : <span dir="auto">{label}</span>}
+                      </h2>
+                    </div>
+                    <span className="badge">{t(r.provider_id ? 'admin.providers' : table === 'services' ? 'admin.services' : 'admin.properties')}</span>
+                  </div>
+                  {r.details && <p dir="auto" className="whitespace-pre-line text-sm">{r.details}</p>}
+                  {status === 'open' && (
+                    <div className="flex flex-wrap gap-2">
+                      {table && target && (target.status !== 'suspended') && (
+                        <button type="button" className="btn btn-small btn-danger" disabled={suspend.isPending}
+                          onClick={() => suspend.mutate({ table, id: target.id }, { onSuccess: () => resolve.mutate({ id: r.id, next: 'resolved' }) })}>
+                          {t('admin.suspendTarget')}
+                        </button>
+                      )}
+                      <button type="button" className="btn btn-small btn-primary" disabled={resolve.isPending}
+                        onClick={() => resolve.mutate({ id: r.id, next: 'resolved' })}>{t('admin.resolve')}</button>
+                      <button type="button" className="btn btn-small btn-secondary" disabled={resolve.isPending}
+                        onClick={() => resolve.mutate({ id: r.id, next: 'dismissed' })}>{t('admin.dismiss')}</button>
+                    </div>
+                  )}
+                </li>
+              )
+            })}
+          </ul>
+        ) : <Empty title={t('admin.noReports')} />}
       </Loaded>
     </div>
   )

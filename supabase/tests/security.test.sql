@@ -231,5 +231,30 @@ begin
   perform pg_temp.login(null);
   perform pg_temp.rows('visitors see the featured listing', 1, 'select 1 from public.properties where title = ''Featured test one'' and featured_until > now()');
 
+  -- Category ratings and reports
+  if not private.valid_category_ratings('{"quality": 5, "value": 4}'::jsonb)
+    or private.valid_category_ratings('{"unknown": 5}'::jsonb)
+    or private.valid_category_ratings('{"quality": 9}'::jsonb)
+    or private.valid_category_ratings('[]'::jsonb) then
+    raise exception 'FAILED: category rating rules';
+  end if;
+  perform pg_temp.pass();
+  perform pg_temp.login(null);
+  perform pg_temp.deny('visitor cannot report', format('insert into public.reports (property_id, reason) select id, ''spam'' from public.properties where title = ''Featured test one'''));
+  perform pg_temp.login(other);
+  perform pg_temp.rows('signed-in user reports a listing', 1, format('insert into public.reports (property_id, reason, details) select id, ''wrong_info'', ''Price is wrong'' from public.properties where title = ''Featured test one'''));
+  perform pg_temp.deny('a second report on the same listing is refused', format('insert into public.reports (property_id, reason) select id, ''spam'' from public.properties where title = ''Featured test one'''));
+  perform pg_temp.deny('a report needs a target', 'insert into public.reports (reason) values (''other'')');
+  perform pg_temp.deny('a report cannot have two targets', format('insert into public.reports (property_id, service_id, reason) values (%L, %L, ''other'')', (select id from public.properties where title = 'Featured test one'), gen_random_uuid()));
+  perform pg_temp.rows('reporter reads own report', 1, 'select 1 from public.reports');
+  perform pg_temp.rows('reporter cannot change status', 0, 'update public.reports set status = ''resolved''');
+  perform pg_temp.login(cust);
+  perform pg_temp.rows('other users do not see the report', 0, 'select 1 from public.reports');
+  perform pg_temp.login(boss);
+  perform pg_temp.rows('admin sees every report', 1, 'select 1 from public.reports');
+  perform pg_temp.rows('admin resolves a report', 1, 'update public.reports set status = ''resolved''');
+  perform pg_temp.login(null);
+  perform pg_temp.rows('visitor cannot read reports', 0, 'select 1 from public.reports');
+
   raise exception 'SECURITY_TEST_PASSED: % checks', current_setting('test.n');
 end $test$;

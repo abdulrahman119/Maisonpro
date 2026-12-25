@@ -172,13 +172,35 @@ export interface Message {
   created_at: string
 }
 
+export type CategoryKey = 'location' | 'quality' | 'value' | 'communication' | 'punctuality'
+/** Stars shown per kind of listing, like the detailed ratings on Airbnb. */
+export const PROPERTY_CATEGORIES: CategoryKey[] = ['location', 'quality', 'value', 'communication']
+export const SERVICE_CATEGORIES: CategoryKey[] = ['quality', 'punctuality', 'communication', 'value']
+
 export interface Review {
   id: string
   author_id: string
   rating: number
   comment: string
   created_at: string
+  category_ratings: Partial<Record<CategoryKey, number>>
   author: Person | null
+}
+
+export type ReportReason = 'fraud' | 'wrong_info' | 'inappropriate' | 'spam' | 'other'
+export type ReportStatus = 'open' | 'resolved' | 'dismissed'
+export interface Report {
+  id: string
+  reason: ReportReason
+  details: string
+  status: ReportStatus
+  created_at: string
+  property_id: string | null
+  service_id: string | null
+  provider_id: string | null
+  property: { id: string; title: string; status: ListingStatus } | null
+  service: { id: string; title: string; status: ListingStatus } | null
+  provider: { id: string; name: string } | null
 }
 
 export interface ProviderDocument { id: string; storage_path: string; file_name: string; created_at: string }

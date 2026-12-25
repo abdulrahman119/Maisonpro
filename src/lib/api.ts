@@ -1,7 +1,7 @@
 import { supabase } from './supabase'
 import type {
   AdminUser, Category, Conversation, ListingStatus, Media, Message, Profile, ProfileDetails, Property, PropertyCard,
-  PropertyPin, Provider, ProviderDocument, ProviderKind, Region, RegionCount, Request, RequestStatus, Review, Role,
+  PropertyPin, Provider, ProviderDocument, ProviderKind, Region, RegionCount, Report, ReportReason, ReportStatus, Request, RequestStatus, Review, Role,
   Service, ServiceCard, ServicePin,
 } from './types'
 
@@ -338,10 +338,21 @@ export const getUnread = async (userId: string) =>
 // Reviews --------------------------------------------------------------------
 export const getReviews = (target: 'property' | 'service' | 'provider', id: string) =>
   rows<Review[]>(supabase.from('reviews')
-    .select(`id,author_id,rating,comment,created_at,author:profiles!reviews_author_id_fkey(${PERSON})`)
+    .select(`id,author_id,rating,comment,created_at,category_ratings,author:profiles!reviews_author_id_fkey(${PERSON})`)
     .eq(`${target}_id`, id).order('created_at', { ascending: false }).limit(50))
-export const addReview = (requestId: string, rating: number, comment: string) =>
-  rows(supabase.from('reviews').insert({ request_id: requestId, rating, comment }).select('id').single())
+export const addReview = (requestId: string, rating: number, comment: string, categories: Review['category_ratings']) =>
+  rows(supabase.from('reviews').insert({ request_id: requestId, rating, comment, category_ratings: categories }).select('id').single())
+
+// Reports ---------------------------------------------------------------------
+export type ReportTarget = { property_id: string } | { service_id: string } | { provider_id: string }
+export const createReport = (target: ReportTarget, reason: ReportReason, details: string) =>
+  rows(supabase.from('reports').insert({ ...target, reason, details }).select('id').single())
+export const getReports = (status: ReportStatus) =>
+  rows<Report[]>(supabase.from('reports')
+    .select('id,reason,details,status,created_at,property_id,service_id,provider_id,property:properties(id,title,status),service:services(id,title,status),provider:providers(id,name)')
+    .eq('status', status).order('created_at', { ascending: false }).limit(100))
+export const setReportStatus = (id: string, status: ReportStatus) =>
+  rows(supabase.from('reports').update({ status }).eq('id', id).select('id').single())
 export const deleteReview = (id: string) => rows(supabase.from('reviews').delete().eq('id', id).select('id').single())
 
 // Administration ---------------------------------------------------------------

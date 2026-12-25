@@ -1,12 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ChevronLeft, ChevronRight, ImageOff, MessageCircle, Navigation, Phone, Star, Trash2, type LucideIcon } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Flag, ImageOff, MessageCircle, Navigation, Phone, Star, Trash2, type LucideIcon } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { deleteReview, getReviews, publicUrl, sendRequest, startConversation } from '../lib/api'
+import { createReport, deleteReview, getReviews, publicUrl, sendRequest, startConversation, type ReportTarget } from '../lib/api'
 import { directionsUrl, distanceKm } from '../lib/geo'
 import { useI18n } from '../lib/i18n'
 import { useLoginGate, useProfileDetails, useSession } from '../lib/session'
-import type { LatLng, Media, RequestKind } from '../lib/types'
+import { PROPERTY_CATEGORIES, SERVICE_CATEGORIES, type CategoryKey, type LatLng, type Media, type ReportReason, type Review, type RequestKind } from '../lib/types'
 import { sortedMedia } from './Cards'
 import { BaseMap, LocationPicker, Pin, YouPin, type PinTone } from './Map'
 import { Avatar, Choice, Dialog, Empty, ErrorNotice, Field, Loaded, Notice } from './ui'
@@ -119,6 +119,55 @@ export function ContactButtons({ phone, whatsapp, target }: {
   )
 }
 
+export function ReportButton({ target }: { target: ReportTarget }) {
+  const { t } = useI18n()
+  const passGate = useLoginGate()
+  const [open, setOpen] = useState(false)
+  return (
+    <>
+      <button type="button" className="btn btn-quiet btn-small justify-start" onClick={() => passGate() && setOpen(true)}>
+        <Flag />{t('report.button')}
+      </button>
+      {open && <ReportDialog target={target} onClose={() => setOpen(false)} />}
+    </>
+  )
+}
+
+const REASONS: ReportReason[] = ['fraud', 'wrong_info', 'inappropriate', 'spam', 'other']
+
+function ReportDialog({ target, onClose }: { target: ReportTarget; onClose: () => void }) {
+  const { t } = useI18n()
+  const [reason, setReason] = useState<ReportReason>('wrong_info')
+  const send = useMutation({
+    mutationFn: (details: string) => createReport(target, reason, details),
+  })
+  const duplicate = (send.error as { code?: string } | null)?.code === '23505'
+  const submit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+    send.mutate(String(new FormData(e.currentTarget).get('details') ?? '').trim())
+  }
+  return (
+    <Dialog title={t('report.title')} onClose={onClose}>
+      {send.isSuccess ? (
+        <div className="space-y-4">
+          <Notice tone="success"><strong>{t('report.sent')}</strong><br />{t('report.sentHint')}</Notice>
+          <button type="button" className="btn btn-secondary w-full" onClick={onClose}>{t('common.close')}</button>
+        </div>
+      ) : (
+        <form onSubmit={submit} className="space-y-4">
+          <Choice label={t('report.reason')} name="reason" value={reason} onChange={setReason}
+            options={REASONS.map((r) => ({ value: r, label: t(`report.${r}`) }))} />
+          <Field label={t('report.details')} optional>
+            {(props) => <textarea {...props} name="details" rows={3} maxLength={1000} dir="auto" className="input" />}
+          </Field>
+          {duplicate ? <Notice tone="error">{t('report.already')}</Notice> : <ErrorNotice error={send.error} />}
+          <button className="btn btn-primary w-full" disabled={send.isPending}>{t('report.send')}</button>
+        </form>
+      )}
+    </Dialog>
+  )
+}
+
 export function RequestButton({ target, kinds }: {
   target: { property_id: string } | { service_id: string }; kinds: RequestKind[]
 }) {
@@ -209,19 +258,66 @@ function localNow() {
   return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 16)
 }
 
+/** Airbnb-style summary: the overall score, then one bar per category. */
+function RatingSummary({ reviews, categories }: { reviews: Review[]; categories: CategoryKey[] }) {
+  const { t, number } = useI18n()
+  const overall = reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length
+  return (
+    <div className="grid gap-6 rounded-2xl bg-salt/70 p-5 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-center sm:p-6">
+      <div className="text-center sm:ps-2">
+        <p className="text-5xl font-bold tracking-tight text-sea-deep" aria-label={t('review.stars', { n: number(Math.round(overall * 10) / 10) })}>
+          {number(Math.round(overall * 10) / 10)}
+        </p>
+        <Stars value={overall} />
+        <p className="mt-1 text-sm text-muted">{t('review.count', { c: number(reviews.length) })}</p>
+      </div>
+      <ul className="grid gap-3">
+        {categories.map((key) => {
+          const scores = reviews.map((r) => r.category_ratings?.[key]).filter((v): v is number => typeof v === 'number')
+          if (!scores.length) return null
+          const avg = scores.reduce((a, b) => a + b, 0) / scores.length
+          return (
+            <li key={key} className="grid grid-cols-[minmax(0,8rem)_minmax(0,1fr)_2.5rem] items-center gap-3 text-sm">
+              <span className="font-medium">{t(`rating.${key}`)}</span>
+              <span className="h-2 overflow-hidden rounded-full bg-white" aria-hidden>
+                <span className="block h-full rounded-full bg-sun" style={{ width: `${(avg / 5) * 100}%` }} />
+              </span>
+              <span className="text-end font-semibold">{number(Math.round(avg * 10) / 10)}</span>
+            </li>
+          )
+        })}
+      </ul>
+    </div>
+  )
+}
+
+function Stars({ value }: { value: number }) {
+  const { t, number } = useI18n()
+  return (
+    <span role="img" aria-label={t('review.stars', { n: number(Math.round(value * 10) / 10) })} className="mt-1 flex justify-center gap-0.5">
+      {[1, 2, 3, 4, 5].map((n) => (
+        <Star key={n} aria-hidden className={`size-4 ${n <= Math.round(value) ? 'fill-sun text-sun' : 'text-line'}`} />
+      ))}
+    </span>
+  )
+}
+
 export function Reviews({ target, id }: { target: 'property' | 'service' | 'provider'; id: string }) {
   const { t, date, number } = useI18n()
   const { user, profile } = useSession()
   const queryClient = useQueryClient()
   const query = useQuery({ queryKey: ['reviews', target, id], queryFn: () => getReviews(target, id) })
   const remove = useMutation({ mutationFn: deleteReview, onSuccess: () => queryClient.invalidateQueries() })
+  const categories = target === 'property' ? PROPERTY_CATEGORIES : SERVICE_CATEGORIES
   return (
     <section>
-      <h2 className="mb-3 text-xl">{t('common.reviews')}</h2>
+      <h2 className="mb-4 text-2xl font-bold">{t('common.reviews')}</h2>
       <Loaded query={query}>
         {(reviews) => reviews.length === 0
           ? <Empty title={t('review.none')} hint={t('review.noneHint')} />
           : (
+            <div className="space-y-6">
+              <RatingSummary reviews={reviews} categories={categories} />
             <ul className="space-y-4">
               {reviews.map((r) => (
                 <li key={r.id} className="border-b border-line pb-4">
@@ -242,9 +338,17 @@ export function Reviews({ target, id }: { target: 'property' | 'service' | 'prov
                     )}
                   </div>
                   {r.comment && <p dir="auto" className="mt-2 whitespace-pre-line">{r.comment}</p>}
+                  {Object.keys(r.category_ratings ?? {}).length > 0 && (
+                    <ul className="mt-2 flex flex-wrap gap-2 text-sm">
+                      {(Object.entries(r.category_ratings) as [CategoryKey, number][]).map(([key, value]) => (
+                        <li key={key} className="rounded-full bg-salt px-3 py-1">{t(`rating.${key}`)} · {number(value)}</li>
+                      ))}
+                    </ul>
+                  )}
                 </li>
               ))}
             </ul>
+            </div>
           )}
       </Loaded>
       <ErrorNotice error={remove.error} />
