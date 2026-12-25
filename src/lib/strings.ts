@@ -87,6 +87,9 @@ export const strings = {
   'home.categoriesText': ['اختر الخدمة التي تحتاجها في منزلك', 'Choisissez le service dont vous avez besoin', 'Pick the service your home needs'],
   'home.ctaTitle': ['ابدأ الآن مجانًا', 'Commencez gratuitement', 'Start for free'],
   'home.ctaText': ['أنشئ حسابك وانشر عقارك أو خدمتك، وتابع طلباتك ورسائلك من مكان واحد.', 'Créez votre compte, publiez votre bien ou service, et suivez demandes et messages au même endroit.', 'Create your account, publish your property or service, and follow requests and messages in one place.'],
+  'account.submittedTitle': ['تم إرسال إعلانك للمراجعة', 'Votre annonce a été envoyée pour validation', 'Your listing was sent for review'],
+  'account.submittedService': ['ستجد الخدمة في قسم «الخدمات» أدناه بحالة «بانتظار المراجعة». تظهر للزوار بعد موافقة الإدارة.', 'Le service apparaît dans la section « Services » ci-dessous, en attente de validation. Il sera visible après approbation.', 'The service appears in the “Services” section below, marked “Awaiting review”. It becomes visible after approval.'],
+  'account.submittedProperty': ['ستجد العقار في قسم «العقارات» أدناه بحالة «بانتظار المراجعة». يظهر للزوار بعد موافقة الإدارة.', 'Le bien apparaît dans la section « Biens » ci-dessous, en attente de validation. Il sera visible après approbation.', 'The property appears in the “Properties” section below, marked “Awaiting review”. It becomes visible after approval.'],
   'home.viewListing': ['عرض العقار', 'Voir le bien', 'View property'],
   'home.featuredText': [
     'عقارات أبرزتها إدارة MISONPRO',
