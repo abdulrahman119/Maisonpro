@@ -154,11 +154,11 @@ function PlatformStats() {
     [data.properties, 'home.statProperties'], [data.services, 'home.statServices'], [data.providers, 'home.statProviders'],
   ]
   return (
-    <ul className="page -mt-8 grid grid-cols-3 gap-3 sm:gap-5" aria-label={t('home.kicker')}>
+    <ul className="page mt-10 grid grid-cols-3 gap-2 sm:gap-5" aria-label={t('home.kicker')}>
       {items.filter(([n]) => n > 0).map(([n, label]) => (
-        <li key={label} className="panel lift px-4 py-5 text-center sm:py-7">
-          <p className="text-2xl font-bold text-sea-deep sm:text-4xl" dir="ltr">{number(n)}</p>
-          <p className="mt-1 text-sm text-muted sm:text-base">{t(label)}</p>
+        <li key={label} className="lift rounded-2xl border border-line/70 bg-white px-2 py-4 text-center shadow-(--shadow-soft) sm:px-5 sm:py-7">
+          <p className="text-2xl font-extrabold tracking-tight text-sea-deep sm:text-4xl" dir="ltr">{number(n)}</p>
+          <p className="mt-1 text-xs leading-snug text-muted sm:text-base">{t(label)}</p>
         </li>
       ))}
     </ul>
@@ -182,13 +182,13 @@ function QuickActions() {
   return (
     <div className="reveal reveal-3 mt-6">
       <p className="mb-2 text-sm text-white/70">{t('home.quickTitle')}</p>
-      <div className="flex flex-wrap gap-2">
-        <button type="button" className={chip} onClick={nearMe} disabled={locating}>
+      <div className="scroll-soft -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
+        <button type="button" className={`${chip} shrink-0`} onClick={nearMe} disabled={locating}>
           <LocateFixed className="size-4" aria-hidden />{t('map.nearMe')}
         </button>
-        <Link to="/properties?purpose=sale" className={chip}><Tag className="size-4" aria-hidden />{t('nav.sale')}</Link>
-        <Link to="/properties?purpose=rent" className={chip}><KeyRound className="size-4" aria-hidden />{t('nav.rent')}</Link>
-        <Link to="/services" className={chip}><Wrench className="size-4" aria-hidden />{t('provider.services')}</Link>
+        <Link to="/properties?purpose=sale" className={`${chip} shrink-0`}><Tag className="size-4" aria-hidden />{t('nav.sale')}</Link>
+        <Link to="/properties?purpose=rent" className={`${chip} shrink-0`}><KeyRound className="size-4" aria-hidden />{t('nav.rent')}</Link>
+        <Link to="/services" className={`${chip} shrink-0`}><Wrench className="size-4" aria-hidden />{t('provider.services')}</Link>
       </div>
       {error && <p role="alert" className="mt-3 text-sm text-sun">{t(error)}</p>}
     </div>
@@ -221,16 +221,19 @@ export default function Home() {
       <div className="relative isolate overflow-hidden brand-gradient text-white">
         <span aria-hidden className="drift pointer-events-none absolute -end-24 -top-24 -z-10 size-96 rounded-full bg-sea/60 blur-3xl" />
         <span aria-hidden className="drift pointer-events-none absolute -bottom-32 start-10 -z-10 size-80 rounded-full bg-sun/25 blur-3xl [animation-delay:-4s]" />
-        <div className="page py-12 lg:py-20">
+        <div className="page pb-28 pt-12 lg:pb-36 lg:pt-20">
           <p className="reveal mb-4 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-sm font-medium">
             <span className="size-2 rounded-full bg-sun" aria-hidden />{t('home.kicker')}
           </p>
           <h1 className="reveal reveal-2 max-w-3xl text-4xl font-bold leading-[1.15] sm:text-5xl lg:text-6xl">{t('home.title')}</h1>
           <p className="reveal reveal-2 mt-5 max-w-2xl text-lg text-white/80">{t('home.lead')}</p>
-          <div className="reveal reveal-3 mt-8 rounded-2xl bg-white p-4 text-ink shadow-2xl shadow-black/30 ring-1 ring-white/10 sm:p-5">
-            <SearchPanel />
-          </div>
           <QuickActions />
+        </div>
+      </div>
+
+      <div className="page relative z-10 -mt-20 lg:-mt-28">
+        <div className="reveal reveal-3 rounded-3xl bg-white p-4 text-ink shadow-[0_30px_80px_-20px_rgb(10_75_84/0.55)] ring-1 ring-line/60 sm:p-6">
+          <SearchPanel />
         </div>
       </div>
 
