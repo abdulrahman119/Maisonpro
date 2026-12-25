@@ -20,6 +20,7 @@ export function Properties() {
   const query: PropertyFilters = {
     purpose, type: filters.get('type'), region: filters.get('region'), q: filters.get('q'),
     minPrice: filters.positive('min'), maxPrice: filters.positive('max'), bedrooms: filters.positive('beds'),
+    minArea: filters.positive('minArea'), maxArea: filters.positive('maxArea'),
     sort: filters.get('sort'), near: filters.near, area: filters.area,
   }
   const title = purpose === 'sale' || purpose === 'rent'
@@ -36,7 +37,7 @@ export function Properties() {
   const priceField = (name: string, label: string) => (
     <Field label={label}>
       {(props) => (
-        <input {...props} key={filters.get(name)} type="number" min={0} inputMode="numeric" defaultValue={filters.get(name)} className="input"
+        <input {...props} name={name} key={filters.get(name)} type="number" min={0} inputMode="numeric" defaultValue={filters.get(name)} className="input"
           onBlur={(e) => filters.set({ [name]: e.target.value })}
           onKeyDown={(e) => e.key === 'Enter' && filters.set({ [name]: e.currentTarget.value })} />
       )}
@@ -73,6 +74,8 @@ export function Properties() {
             options={[1, 2, 3, 4, 5].map((n) => ({ value: String(n), label: `${number(n)}+` }))} />
           {priceField('min', t('filter.minPrice'))}
           {priceField('max', t('filter.maxPrice'))}
+          {priceField('minArea', t('filter.minArea'))}
+          {priceField('maxArea', t('filter.maxArea'))}
         </div>
       } />
   )

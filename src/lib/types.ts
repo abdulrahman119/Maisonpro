@@ -88,6 +88,7 @@ export interface PropertyCard extends PropertyPin {
   rating_avg: number
   rating_count: number
   published_at: string | null
+  featured_until: string | null
   media: Media[]
 }
 export interface Property extends PropertyCard {

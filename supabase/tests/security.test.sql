@@ -205,5 +205,17 @@ begin
   perform pg_temp.login(cust);
   perform pg_temp.rows('request history survives deletion', 1, format('select 1 from public.requests where id = %L and service_id is null and subject = ''Service test''', req));
 
+  -- Featured listings
+  perform pg_temp.login(cust);
+  insert into public.properties (purpose, type, title, price, region_id, lat, lng)
+    values ('sale', 'apartment', 'Featured test one', 1000, 'djibouti', 11.58, 43.15);
+  perform pg_temp.deny('owner cannot feature his own listing', 'update public.properties set featured_until = now() + interval ''1 day'' where title = ''Featured test one''');
+  perform pg_temp.deny('customer cannot call the featured function', 'select public.admin_set_property_featured((select id from public.properties where title = ''Featured test one''), now() + interval ''1 day'')');
+  perform pg_temp.login(boss);
+  perform pg_temp.deny('admin cannot feature with a past period', 'select public.admin_set_property_featured((select id from public.properties where title = ''Featured test one''), now() - interval ''1 day'')');
+  perform public.admin_set_property_featured((select id from public.properties where title = 'Featured test one'), now() + interval '1 day');
+  perform pg_temp.login(null);
+  perform pg_temp.rows('visitors see the featured listing', 1, 'select 1 from public.properties where title = ''Featured test one'' and featured_until > now()');
+
   raise exception 'SECURITY_TEST_PASSED: % checks', current_setting('test.n');
 end $test$;
