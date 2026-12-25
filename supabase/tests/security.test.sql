@@ -102,9 +102,22 @@ begin
   perform pg_temp.deny('user cannot publish under another agency', format('insert into public.properties (provider_id, purpose, type, title, price, region_id, lat, lng) values (%L, ''sale'', ''house'', ''Forged'', 1, ''arta'', 11, 43)', agency_id));
   perform pg_temp.rows('user cannot edit another property', 0, format('update public.properties set price = 1 where id = %L', sale_id));
   perform pg_temp.rows('user cannot delete another property', 0, format('delete from public.properties where id = %L', sale_id));
+  -- Moderation: a user's publication waits for an admin; visitors see nothing before that
+  perform pg_temp.login(agen);
+  perform pg_temp.rows('owner sees own listing awaiting review', 1, format('select 1 from public.properties where id = %L and status = ''pending_review''', sale_id));
+  perform pg_temp.deny('owner cannot approve his own listing', format('select public.admin_review_listing(''properties'', %L, true)', sale_id));
   perform pg_temp.login(null);
-  perform pg_temp.rows('visitor sees published properties only', 2, format('select 1 from public.properties where id in (%L,%L,%L)', sale_id, rent_id, draft_id));
-  perform pg_temp.rows('visitor sees published services', 1, format('select 1 from public.services where id = %L', service_id));
+  perform pg_temp.rows('visitor cannot see listings awaiting review', 0, format('select 1 from public.properties where id in (%L,%L)', sale_id, rent_id));
+  perform pg_temp.rows('visitor cannot see services awaiting review', 0, format('select 1 from public.services where id = %L', service_id));
+  perform pg_temp.login(boss);
+  perform public.admin_review_listing('properties', sale_id, true);
+  perform public.admin_review_listing('services', service_id, true);
+  perform public.admin_review_listing('properties', rent_id, false);
+  perform pg_temp.rows('rejected listing returns to draft', 1, format('select 1 from public.properties where id = %L and status = ''draft''', rent_id));
+  perform pg_temp.deny('admin cannot review a listing that is not waiting', format('select public.admin_review_listing(''properties'', %L, true)', rent_id));
+  perform pg_temp.login(null);
+  perform pg_temp.rows('visitor sees approved properties only', 1, format('select 1 from public.properties where id in (%L,%L,%L)', sale_id, rent_id, draft_id));
+  perform pg_temp.rows('visitor sees approved services', 1, format('select 1 from public.services where id = %L', service_id));
   perform pg_temp.rows('visitor sees listing owner', 1, format('select full_name from public.profiles where id = %L', agen));
   perform pg_temp.rows('visitor searches nearby', 1, format('select 1 from public.properties_near(11.59, 43.15, 10) where id in (%L,%L)', sale_id, rent_id));
   perform pg_temp.rows('visitor searches services nearby', 1, format('select 1 from public.services_near(11.59, 43.15, 10) where id = %L', service_id));
@@ -212,6 +225,7 @@ begin
   perform pg_temp.deny('owner cannot feature his own listing', 'update public.properties set featured_until = now() + interval ''1 day'' where title = ''Featured test one''');
   perform pg_temp.deny('customer cannot call the featured function', 'select public.admin_set_property_featured((select id from public.properties where title = ''Featured test one''), now() + interval ''1 day'')');
   perform pg_temp.login(boss);
+  perform public.admin_review_listing('properties', (select id from public.properties where title = 'Featured test one'), true);
   perform pg_temp.deny('admin cannot feature with a past period', 'select public.admin_set_property_featured((select id from public.properties where title = ''Featured test one''), now() - interval ''1 day'')');
   perform public.admin_set_property_featured((select id from public.properties where title = 'Featured test one'), now() + interval '1 day');
   perform pg_temp.login(null);

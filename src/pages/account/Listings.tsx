@@ -45,6 +45,7 @@ function Row({ table, item, price }: {
         )}
         <button type="button" className="btn btn-danger btn-small" onClick={() => setConfirming(true)}>{t('common.delete')}</button>
       </div>
+      {item.status === 'pending_review' && <p className="w-full text-sm text-muted">{t('account.reviewNote')}</p>}
       {change.error && <div className="w-full"><ErrorNotice error={change.error} /></div>}
       {confirming && (
         <Dialog title={t('common.delete')} onClose={() => setConfirming(false)}>
