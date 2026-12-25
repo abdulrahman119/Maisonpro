@@ -2,14 +2,15 @@ import { useQuery } from '@tanstack/react-query'
 import { KeyRound, Search, Tag, Wrench, type LucideIcon } from 'lucide-react'
 import { useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { CategoryIcon, Grid, PropertyCard, ProviderCard, ServiceCard } from '../components/Cards'
-import { BaseMap, Pin } from '../components/Map'
+import { CategoryIcon, Grid, PropertyCard, ProviderCard, ServiceCard, sortedMedia } from '../components/Cards'
+import { BaseMap, FitTo, Pin } from '../components/Map'
 import { Empty, Field, Loaded } from '../components/ui'
 import {
-  getFeaturedProperties, getFeaturedServices, getRegionCounts, getTrustedProviders, searchProperties, searchServices,
+  getFeaturedProperties, getFeaturedServices, getRegionCounts, getTrustedProviders, publicUrl, searchProperties, searchServices,
 } from '../lib/api'
 import { useI18n, useTitle } from '../lib/i18n'
 import { useCategories, useRegions } from '../lib/session'
+import type { PropertyCard as PropertyCardData } from '../lib/types'
 
 type Goal = 'sale' | 'rent' | 'services'
 
@@ -44,10 +45,11 @@ function SearchPanel() {
   }
 
   return (
-    <form ref={formRef} role="search" onSubmit={(e: FormEvent<HTMLFormElement>) => { e.preventDefault(); open(goal) }} className="space-y-4">
-      <fieldset>
+    <form ref={formRef} role="search" onSubmit={(e: FormEvent<HTMLFormElement>) => { e.preventDefault(); open(goal) }}
+      className="grid gap-4 lg:grid-cols-[auto_minmax(0,15rem)_minmax(0,1fr)_auto] lg:items-end">
+      <fieldset className="min-w-0">
         <legend className="mb-2 font-medium">{t('home.searchFor')}</legend>
-        <div role="radiogroup" className="grid grid-cols-3 gap-2 rounded-xl bg-salt p-1.5">
+        <div role="radiogroup" className="grid grid-cols-3 gap-1.5 rounded-xl bg-salt p-1.5 lg:w-[25rem]">
           {GOALS.map(({ value, label, icon: Icon }) => {
             const active = goal === value
             return (
@@ -71,8 +73,32 @@ function SearchPanel() {
       <Field label={t('filter.keyword')} optional>
         {(props) => <input {...props} type="search" name="q" maxLength={80} placeholder={t('filter.keywordHint')} className="input" />}
       </Field>
-      <button className="btn btn-primary w-full"><Search />{t('common.search')}</button>
+      <button className="btn btn-primary h-11 w-full lg:w-auto lg:px-8"><Search />{t('common.search')}</button>
     </form>
+  )
+}
+
+/** Listings on a real map: price pills, and a photo, price and link on each pin. */
+function ListingsMap({ items }: { items: PropertyCardData[] }) {
+  const { t, price, compact } = useI18n()
+  const located = items.filter((p) => p.lat != null && p.lng != null)
+  return (
+    <BaseMap wheel={false} zoom={9} label={t('common.map')} className="h-[24rem] rounded-2xl border border-line shadow-lg sm:h-[30rem] lg:h-[38rem]">
+      <FitTo points={located.map((p) => ({ lat: p.lat!, lng: p.lng! }))} />
+      {located.map((p) => {
+        const cover = sortedMedia(p.media)[0]
+        return (
+          <Pin key={p.id} at={{ lat: p.lat!, lng: p.lng! }} label={compact(p.price) + (p.currency === 'DJF' ? '' : ` ${p.currency}`)} tone={p.purpose} title={p.title}>
+            <div className="w-56">
+              {cover && <img src={publicUrl('listing-images', cover.storage_path)} alt="" className="mb-2 aspect-[4/3] w-full rounded-lg object-cover" loading="lazy" />}
+              <p className="font-semibold" dir="auto">{p.title}</p>
+              <p className="text-sea-deep">{price(p)}</p>
+              <Link to={`/properties/${p.id}`} className="map-link font-medium">{t('home.viewListing')}</Link>
+            </div>
+          </Pin>
+        )
+      })}
+    </BaseMap>
   )
 }
 
@@ -81,7 +107,7 @@ function CountryMap() {
   const { data: regions = [] } = useRegions()
   const { data: counts = [] } = useQuery({ queryKey: ['region-counts'], queryFn: getRegionCounts })
   return (
-    <BaseMap wheel={false} zoom={9} label={t('common.map')} className="h-80 lg:h-full lg:min-h-[36rem]">
+    <BaseMap wheel={false} zoom={9} label={t('common.map')} className="h-80 rounded-2xl border border-line shadow-lg sm:h-[26rem] lg:h-[38rem]">
       {regions.map((r) => {
         const count = counts.find((c) => c.region_id === r.id)
         return (
@@ -125,23 +151,42 @@ export default function Home() {
   useTitle(undefined)
   return (
     <>
-      <div className="grid border-b border-line lg:grid-cols-[minmax(22rem,2fr)_3fr]">
-        <div className="relative isolate flex flex-col justify-center gap-7 overflow-hidden bg-sea-deep px-4 py-10 text-white sm:px-6 lg:px-10 lg:py-14 xl:ps-[max(2.5rem,calc((100vw-80rem)/2+1.5rem))]">
-          <span aria-hidden className="pointer-events-none absolute -end-24 -top-24 -z-10 size-96 rounded-full bg-sea/60 blur-3xl" />
-          <span aria-hidden className="pointer-events-none absolute -bottom-32 start-10 -z-10 size-80 rounded-full bg-sun/25 blur-3xl" />
-          <div>
-            <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-sm font-medium">
-              <span className="size-2 rounded-full bg-sun" aria-hidden />{t('home.kicker')}
-            </p>
-            <h1 className="text-4xl font-bold leading-tight sm:text-5xl">{t('home.title')}</h1>
-            <p className="mt-4 max-w-xl text-lg text-white/80">{t('home.lead')}</p>
-          </div>
-          <div className="rounded-2xl bg-white p-5 text-ink shadow-2xl shadow-black/30 ring-1 ring-white/10 sm:p-6">
+      <div className="relative isolate overflow-hidden bg-sea-deep text-white">
+        <span aria-hidden className="pointer-events-none absolute -end-24 -top-24 -z-10 size-96 rounded-full bg-sea/60 blur-3xl" />
+        <span aria-hidden className="pointer-events-none absolute -bottom-32 start-10 -z-10 size-80 rounded-full bg-sun/25 blur-3xl" />
+        <div className="page py-10 lg:py-14">
+          <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-sm font-medium">
+            <span className="size-2 rounded-full bg-sun" aria-hidden />{t('home.kicker')}
+          </p>
+          <h1 className="max-w-3xl text-4xl font-bold leading-tight sm:text-5xl lg:text-6xl">{t('home.title')}</h1>
+          <p className="mt-4 max-w-2xl text-lg text-white/80">{t('home.lead')}</p>
+          <div className="mt-8 rounded-2xl bg-white p-4 text-ink shadow-2xl shadow-black/30 ring-1 ring-white/10 sm:p-5">
             <SearchPanel />
           </div>
         </div>
-        <CountryMap />
       </div>
+
+      <section className="page mt-10 lg:mt-14" aria-labelledby="explore-title">
+        <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 id="explore-title" className="text-2xl font-bold">{t('home.exploreTitle')}</h2>
+            <p className="mt-1 text-muted">{t('home.exploreText')}</p>
+          </div>
+          <Link to="/properties" className="link shrink-0">{t('home.seeAll')}</Link>
+        </div>
+        <Loaded query={latest}>
+          {({ items }) => items.length ? (
+            <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] lg:items-start">
+              <div className="order-2 flex snap-x gap-4 overflow-x-auto pb-2 lg:order-1 lg:max-h-[38rem] lg:flex-col lg:overflow-y-auto lg:pe-2">
+                {items.map((p) => <div key={p.id} className="w-[18rem] shrink-0 snap-start sm:w-[20rem] lg:w-full"><PropertyCard p={p} /></div>)}
+              </div>
+              <div className="order-1 lg:order-2 lg:sticky lg:top-24">
+                <ListingsMap items={items} />
+              </div>
+            </div>
+          ) : <CountryMap />}
+        </Loaded>
+      </section>
 
       {Boolean(featured.data?.length || featuredServices.data?.length) && (
         <section className="page mt-14">
