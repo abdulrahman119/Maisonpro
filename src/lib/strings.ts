@@ -123,6 +123,13 @@ export const strings = {
   'admin.dismiss': ['تجاهل البلاغ', 'Ignorer', 'Dismiss'],
   'admin.suspendTarget': ['تعليق الإعلان', 'Suspendre l’annonce', 'Suspend listing'],
   'admin.noReports': ['لا توجد بلاغات في هذه القائمة', 'Aucun signalement dans cette liste', 'No reports in this list'],
+  'auth.sendCode': ['أرسل لي رمز الدخول', 'Recevoir le code', 'Send me a code'],
+  'auth.verify': ['تأكيد والدخول', 'Valider et continuer', 'Verify and continue'],
+  'auth.code': ['رمز التحقق (6 أرقام)', 'Code de vérification (6 chiffres)', 'Verification code (6 digits)'],
+  'auth.codeSent': ['أرسلنا رمزًا إلى {email}. أدخله هنا.', 'Un code a été envoyé à {email}. Saisissez-le ici.', 'We sent a code to {email}. Enter it here.'],
+  'auth.codeWrong': ['الرمز غير صحيح أو انتهت مدته. اطلب رمزًا جديدًا.', 'Code incorrect ou expiré. Demandez-en un nouveau.', 'The code is wrong or has expired. Request a new one.'],
+  'auth.changeEmail': ['تغيير البريد', 'Changer d’adresse', 'Change email'],
+  'auth.noPassword': ['لا حاجة لكلمة سر. نرسل لك رمزًا إلى بريدك في كل مرة.', 'Pas de mot de passe. Un code est envoyé à votre adresse à chaque connexion.', 'No password needed. We email you a code each time you sign in.'],
   'home.viewListing': ['عرض العقار', 'Voir le bien', 'View property'],
   'home.featuredText': [
     'عقارات أبرزتها إدارة MISONPRO',
