@@ -1,4 +1,4 @@
-import { Building2, Menu, Plus, X } from 'lucide-react'
+import { Armchair, Building2, Menu, Plus, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { updateProfileDetails } from '../lib/api'
@@ -40,6 +40,17 @@ function LanguagePicker() {
   )
 }
 
+/** Two separate buttons, one for a property and one for a service. Visitors are asked to sign in first. */
+function AddButtons() {
+  const { t } = useI18n()
+  return (
+    <>
+      <Link to="/account/properties/new" className="btn btn-primary btn-small shrink-0"><Plus aria-hidden />{t('nav.addListing')}</Link>
+      <Link to="/account/services/new" className="btn btn-secondary btn-small shrink-0"><Armchair aria-hidden />{t('account.addService')}</Link>
+    </>
+  )
+}
+
 /** One tap to "إعلاناتي", beside the logo, for everyone. Visitors are sent to sign in first. */
 function ListingsShortcut() {
   const { t } = useI18n()
@@ -69,7 +80,6 @@ function AccountLinks() {
   }
   return (
     <>
-      <Link to="/account/properties/new" className="btn btn-primary"><Plus />{t('nav.addListing')}</Link>
       <Link to={unread?.length ? '/account/messages' : '/account/listings'} className="btn btn-secondary relative">
         <Avatar name={profile?.full_name ?? ''} path={profile?.avatar_path ?? null} size="size-7 text-sm" />
         {t('nav.account')}
@@ -109,15 +119,15 @@ export function Layout() {
         <div className="page flex min-h-16 items-center gap-4">
           <Link to="/" aria-label="MISONPRO" className="shrink-0"><Logo /></Link>
           <ListingsShortcut />
-          <nav className="hidden items-center xl:flex">{links}</nav>
-          <div className="ms-auto hidden items-center gap-2 md:flex"><LanguagePicker /><AccountLinks /></div>
-          <button type="button" className="btn btn-quiet ms-auto md:ms-0 xl:hidden" aria-expanded={open} aria-controls="menu"
+          <nav className="hidden items-center 2xl:flex">{links}</nav>
+          <div className="ms-auto hidden items-center gap-2 md:flex"><div className="hidden gap-2 2xl:flex"><AddButtons /></div><LanguagePicker /><AccountLinks /></div>
+          <button type="button" className="btn btn-quiet ms-auto md:ms-0 2xl:hidden" aria-expanded={open} aria-controls="menu"
             aria-label={t('nav.menu')} onClick={() => setOpen(!open)}>{open ? <X /> : <Menu />}</button>
         </div>
         {open && (
-          <div id="menu" className="border-t border-line xl:hidden">
+          <div id="menu" className="border-t border-line 2xl:hidden">
             <nav className="page grid gap-1 py-3">{links}</nav>
-            <div className="page flex flex-wrap items-center gap-2 pb-4 md:hidden"><AccountLinks /><LanguagePicker /></div>
+            <div className="page flex flex-wrap items-center gap-2 pb-4 md:hidden"><AddButtons /><AccountLinks /><LanguagePicker /></div>
           </div>
         )}
       </header>
