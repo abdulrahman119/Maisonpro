@@ -29,7 +29,7 @@ export function Properties() {
 
   const toItem = useCallback((p: PropertyPin): MapItem => ({
     ...p, label: i18n.compact(p.price) + (p.currency === 'DJF' ? '' : ` ${p.currency}`), tone: p.purpose,
-    to: `/properties/${p.id}`, detail: i18n.price(p),
+    to: `/properties/${p.id}`, detail: i18n.price(p), image: coverPath(p.media),
   // The labels only change with the language.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }), [i18n.language])
@@ -102,7 +102,7 @@ export function Services() {
   useTitle(title)
 
   const toItem = useCallback((s: ServicePin): MapItem => ({
-    id: s.id, title: s.title, lat: s.lat!, lng: s.lng!, tone: 'service', to: `/services/${s.id}`,
+    id: s.id, title: s.title, lat: s.lat!, lng: s.lng!, tone: 'service', to: `/services/${s.id}`, image: coverPath(s.media),
     label: s.price ? i18n.compact(s.price) + (s.currency === 'DJF' ? '' : ` ${s.currency}`) : i18n.t('priceType.quote'),
     detail: i18n.servicePrice(s),
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -168,3 +168,7 @@ export function Providers() {
     </div>
   )
 }
+
+/** The first photo by position, for map popups. */
+const coverPath = (media?: { storage_path: string; position: number }[]) =>
+  media?.toSorted((a, b) => a.position - b.position)[0]?.storage_path

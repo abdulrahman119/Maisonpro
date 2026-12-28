@@ -92,8 +92,9 @@ export function searchProperties(f: PropertyFilters, offset = 0, limit = PAGE_SI
   return page<PropertyCard>(query.range(offset, offset + limit - 1))
 }
 
+// Pins carry the cover photo for the map popup. The list cards use PROPERTY_CARD, which already selects media.
 export const getPropertyPins = (f: PropertyFilters) =>
-  rows<PropertyPin[]>(propertyQuery(f, PROPERTY_PIN).limit(PIN_LIMIT))
+  rows<PropertyPin[]>(propertyQuery(f, `${PROPERTY_PIN},media(storage_path,position)`).limit(PIN_LIMIT))
 
 function serviceQuery(f: ServiceFilters, columns: string) {
   let query = f.near
@@ -117,7 +118,7 @@ export function searchServices(f: ServiceFilters, offset = 0, limit = PAGE_SIZE)
 }
 
 export const getServicePins = (f: ServiceFilters) =>
-  rows<ServicePin[]>(serviceQuery(f, SERVICE_PIN).not('lat', 'is', null).limit(PIN_LIMIT))
+  rows<ServicePin[]>(serviceQuery(f, `${SERVICE_PIN},media(storage_path,position)`).not('lat', 'is', null).limit(PIN_LIMIT))
 
 export function searchProviders(f: { q?: string; region?: string; kind?: string }, offset = 0, limit = PAGE_SIZE) {
   let query = supabase.from('providers').select('*', { count: 'exact' }).eq('is_suspended', false)

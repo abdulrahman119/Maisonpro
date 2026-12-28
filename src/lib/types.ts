@@ -76,6 +76,7 @@ export interface PropertyPin extends LatLng {
   price: number
   currency: Currency
   rent_period: RentPeriod | null
+  media?: Media[]
 }
 export interface PropertyCard extends PropertyPin {
   type: PropertyType
@@ -111,6 +112,7 @@ export interface ServicePin {
   currency: Currency
   lat: number | null
   lng: number | null
+  media?: Media[]
 }
 export interface ServiceCard extends ServicePin {
   category_id: string
