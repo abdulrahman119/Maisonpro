@@ -63,19 +63,27 @@ export function Properties() {
         </select>
       }
       controls={
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="sm:col-span-2"><KeywordFilter filters={filters} /></div>
-          <RegionFilter filters={filters} />
-          <SelectFilter filters={filters} name="type" label={t('filter.type')}
-            options={PROPERTY_TYPES.map((v) => ({ value: v, label: t(`type.${v}`) }))} />
-          <SelectFilter filters={filters} name="purpose" label={t('filter.purpose')}
-            options={(['sale', 'rent'] as const).map((v) => ({ value: v, label: t(`purpose.${v}`) }))} />
-          <SelectFilter filters={filters} name="beds" label={t('filter.bedrooms')}
-            options={[1, 2, 3, 4, 5].map((n) => ({ value: String(n), label: `${number(n)}+` }))} />
-          {priceField('min', t('filter.minPrice'))}
-          {priceField('max', t('filter.maxPrice'))}
-          {priceField('minArea', t('filter.minArea'))}
-          {priceField('maxArea', t('filter.maxArea'))}
+        <div className="space-y-4">
+          {/* The three filters most people use come first; the rest sit behind one button. */}
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="sm:col-span-2"><KeywordFilter filters={filters} /></div>
+            <RegionFilter filters={filters} />
+            <SelectFilter filters={filters} name="purpose" label={t('filter.purpose')}
+              options={(['sale', 'rent'] as const).map((v) => ({ value: v, label: t(`purpose.${v}`) }))} />
+          </div>
+          <details className="group rounded-xl">
+            <summary className="btn btn-secondary btn-small cursor-pointer list-none">{t('filter.more')}</summary>
+            <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <SelectFilter filters={filters} name="type" label={t('filter.type')}
+                options={PROPERTY_TYPES.map((v) => ({ value: v, label: t(`type.${v}`) }))} />
+              <SelectFilter filters={filters} name="beds" label={t('filter.bedrooms')}
+                options={[1, 2, 3, 4, 5].map((n) => ({ value: String(n), label: `${number(n)}+` }))} />
+              {priceField('min', t('filter.minPrice'))}
+              {priceField('max', t('filter.maxPrice'))}
+              {priceField('minArea', t('filter.minArea'))}
+              {priceField('maxArea', t('filter.maxArea'))}
+            </div>
+          </details>
         </div>
       } />
   )
