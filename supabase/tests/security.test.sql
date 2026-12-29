@@ -256,5 +256,25 @@ begin
   perform pg_temp.login(null);
   perform pg_temp.rows('visitor cannot read reports', 0, 'select 1 from public.reports');
 
+  -- Notifications: only the recipient reads them, only read_at changes, triggers fire once per event
+  perform pg_temp.login(prov);
+  perform pg_temp.rows('provider gets the request notification', 1, format('select 1 from public.notifications where request_id = %L and kind = ''request_received''', req));
+  perform pg_temp.rows('provider gets the review notification', 1, format('select 1 from public.notifications where request_id = %L and kind = ''review_received''', req));
+  perform pg_temp.deny('recipient cannot change the kind', format('update public.notifications set kind = ''review_received'' where request_id = %L', req));
+  perform pg_temp.deny('users cannot create notifications', format('insert into public.notifications (recipient_id, kind) values (%L, ''request_received'')', prov));
+  perform pg_temp.rows('recipient marks notifications read', 1, format('update public.notifications set read_at = now() where request_id = %L and kind = ''request_received''', req));
+  perform pg_temp.rows('provider sees only own notifications', 0, format('select 1 from public.notifications where recipient_id <> %L', prov));
+  perform pg_temp.login(cust);
+  perform pg_temp.rows('customer does not see the provider notification', 0, format('select 1 from public.notifications where request_id = %L and kind = ''request_received''', req));
+  if not exists (select 1 from public.notifications where request_id = req and kind = 'request_updated') then
+    raise exception 'FAILED: customer gets a notice when the status changes';
+  end if;
+  perform pg_temp.pass();
+  perform pg_temp.login(other);
+  perform pg_temp.rows('outsider sees no notifications', 0, 'select 1 from public.notifications');
+  perform pg_temp.login(null);
+  perform pg_temp.deny('visitor cannot read notifications', 'select 1 from public.notifications');
+  perform pg_temp.deny('visitor cannot mark notifications read', 'update public.notifications set read_at = now()');
+
   raise exception 'SECURITY_TEST_PASSED: % checks', current_setting('test.n');
 end $test$;

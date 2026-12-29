@@ -60,29 +60,32 @@ export function FavoriteButton({ target, withLabel, className = '' }: {
   )
 }
 
-function Card({ to, media, title, badge, favorite, children }: {
-  to: string; media: Media[]; title: string; badge?: ReactNode; favorite?: ReactNode; children: ReactNode
+/** One card layout for every listing: photo, price, title, place, then the key facts. */
+function Card({ to, media, title, badge, favorite, price, children, footer }: {
+  to: string; media: Media[]; title: string; badge?: ReactNode; favorite?: ReactNode; price: string; children: ReactNode; footer: ReactNode
 }) {
   const { t } = useI18n()
   const cover = sortedMedia(media)[0]
   return (
-    <article className="panel group relative flex flex-col overflow-hidden transition duration-300 hover:-translate-y-1 hover:shadow-(--shadow-lift)">
-      <div className="relative aspect-[4/3] bg-salt">
+    <article className="panel group relative flex h-full flex-col overflow-hidden transition duration-300 hover:-translate-y-1 hover:shadow-(--shadow-lift)">
+      <div className="relative aspect-[16/10] bg-salt">
         {cover
           ? <img src={publicUrl('listing-images', cover.storage_path)} alt="" loading="lazy" className="card-zoom size-full object-cover" />
           : <span className="grid size-full place-items-center content-center gap-1 text-sm text-muted">
               <ImageOff className="size-7" aria-hidden />{t('listing.noPhoto')}
             </span>}
-        <div className="absolute start-3 top-3">{badge}</div>
+        <div className="absolute start-3 top-3 flex flex-wrap gap-2">{badge}</div>
+        {favorite && <div className="absolute end-3 top-3 z-10">{favorite}</div>}
       </div>
-      <div className="flex flex-1 flex-col gap-1 p-4">
-        <h3 className="order-2 line-clamp-2 font-medium">
-          {/* The link covers the whole card; the favorite button sits above it. */}
+      <div className="flex flex-1 flex-col gap-2 p-5">
+        <p className="text-xl font-bold tracking-tight text-sea-deep sm:text-2xl">{price}</p>
+        {/* The link covers the whole card; the favorite button sits above it. */}
+        <h3 className="line-clamp-1 text-lg font-semibold">
           <Link to={to} dir="auto" className="after:absolute after:inset-0 group-hover:text-sea">{title}</Link>
         </h3>
         {children}
+        <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line pt-3 text-sm">{footer}</div>
       </div>
-      {favorite && <div className="absolute end-3 top-3 z-10">{favorite}</div>}
     </article>
   )
 }
@@ -95,7 +98,7 @@ export function PropertySpecs({ p }: { p: Pick<PropertyCardData, 'bedrooms' | 'b
   if (p.area_m2) items.push([Ruler, `${number(p.area_m2)} ${t('listing.area')}`])
   if (!items.length) return null
   return (
-    <ul className="flex flex-wrap gap-x-4 gap-y-1">
+    <ul className="flex flex-wrap gap-x-4 gap-y-2">
       {items.map(([Icon, text]) => (
         <li key={text} className="inline-flex items-center gap-1.5"><Icon className="size-4 text-muted" aria-hidden />{text}</li>
       ))}
@@ -111,17 +114,20 @@ export const PurposeBadge = ({ purpose }: { purpose: 'sale' | 'rent' }) => {
 export function PropertyCard({ p }: { p: PropertyCardData }) {
   const { t, price } = useI18n()
   const regionName = useRegionName()
+  const place = [p.neighborhood, regionName(p.region_id)].filter(Boolean).join(' · ')
   return (
-    <Card to={`/properties/${p.id}`} media={p.media} title={p.title} badge={<PurposeBadge purpose={p.purpose} />}
-      favorite={<FavoriteButton target={{ property_id: p.id }} />}>
-      <p className="order-1 text-lg font-semibold text-sea-deep">{price(p)}</p>
-      <p className="order-3 flex items-center gap-1 text-muted">
+    <Card to={`/properties/${p.id}`} media={p.media} title={p.title} price={price(p)}
+      badge={<PurposeBadge purpose={p.purpose} />}
+      favorite={<FavoriteButton target={{ property_id: p.id }} />}
+      footer={<>
+        <span className="font-medium">{t(`type.${p.type}`)}</span>
+        <PropertySpecs p={p} />
+        <span className="ms-auto"><Rating avg={p.rating_avg} count={p.rating_count} /></span>
+      </>}>
+      <p className="flex items-center gap-1.5 text-muted">
         <MapPin className="size-4 shrink-0" aria-hidden />
-        <span className="truncate">{[p.neighborhood, regionName(p.region_id)].filter(Boolean).join(' · ')}</span>
+        <span className="truncate">{place}</span>
       </p>
-      <div className="order-4 mt-auto flex flex-wrap items-center justify-between gap-2 pt-2 text-sm">
-        <span>{t(`type.${p.type}`)}</span><PropertySpecs p={p} /><Rating avg={p.rating_avg} count={p.rating_count} />
-      </div>
     </Card>
   )
 }
@@ -131,16 +137,18 @@ export function ServiceCard({ s }: { s: ServiceCardData }) {
   const regionName = useRegionName()
   const categoryName = useCategoryName()
   return (
-    <Card to={`/services/${s.id}`} media={s.media} title={s.title}
+    <Card to={`/services/${s.id}`} media={s.media} title={s.title} price={servicePrice(s)}
       badge={<span className="badge bg-ink text-white">{categoryName(s.category_id)}</span>}
-      favorite={<FavoriteButton target={{ service_id: s.id }} />}>
-      <p className="order-1 text-lg font-semibold text-sea-deep">{servicePrice(s)}</p>
-      <p className="order-3 flex items-center gap-1 text-muted"><MapPin className="size-4 shrink-0" aria-hidden />{regionName(s.region_id)}</p>
-      <div className="order-4 mt-auto flex flex-wrap items-center gap-2 pt-2 text-sm">
-        <span dir="auto" className="truncate">{s.provider?.name}</span>
+      favorite={<FavoriteButton target={{ service_id: s.id }} />}
+      footer={<>
+        <span dir="auto" className="min-w-0 truncate font-medium">{s.provider?.name}</span>
         {s.provider?.is_verified && <Verified />}
         <span className="ms-auto"><Rating avg={s.rating_avg} count={s.rating_count} /></span>
-      </div>
+      </>}>
+      <p className="flex items-center gap-1.5 text-muted">
+        <MapPin className="size-4 shrink-0" aria-hidden />
+        <span className="truncate">{regionName(s.region_id)}</span>
+      </p>
     </Card>
   )
 }

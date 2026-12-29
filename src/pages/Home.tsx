@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { Armchair, BadgeCheck, KeyRound, LocateFixed, MessageCircle, Search, ShieldCheck, Tag, Wrench, Zap, type LucideIcon } from 'lucide-react'
+import { ArrowUpLeft, Armchair, Flag, Heart, KeyRound, LocateFixed, MessageCircle, Search, Star, Tag, Wrench, Zap, type LucideIcon } from 'lucide-react'
 import { useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { CategoryIcon, Grid, PropertyCard, ProviderCard, ServiceCard, sortedMedia } from '../components/Cards'
@@ -154,7 +154,7 @@ function PlatformStats() {
     [data.properties, 'home.statProperties'], [data.services, 'home.statServices'], [data.providers, 'home.statProviders'],
   ]
   return (
-    <ul className="page mt-10 grid grid-cols-3 gap-2 sm:gap-5" aria-label={t('home.kicker')}>
+    <ul className="grid grid-cols-3 gap-2 sm:gap-4" aria-label={t('home.kicker')}>
       {items.filter(([n]) => n > 0).map(([n, label]) => (
         <li key={label} className="lift rounded-2xl border border-line/70 bg-white px-2 py-4 text-center shadow-(--shadow-soft) sm:px-5 sm:py-7">
           <p className="text-2xl font-extrabold tracking-tight text-sea-deep sm:text-4xl" dir="ltr">{number(n)}</p>
@@ -195,11 +195,58 @@ function QuickActions() {
   )
 }
 
-const WHY: { icon: LucideIcon; title: StringKey; text: StringKey }[] = [
-  { icon: ShieldCheck, title: 'home.why1', text: 'home.why1Text' },
-  { icon: BadgeCheck, title: 'home.why2', text: 'home.why2Text' },
-  { icon: MessageCircle, title: 'home.why3', text: 'home.why3Text' },
+const FEATURES: { icon: LucideIcon; title: StringKey; text: StringKey }[] = [
+  { icon: Star, title: 'home.feat1', text: 'home.feat1Text' },
+  { icon: Flag, title: 'home.feat2', text: 'home.feat2Text' },
+  { icon: MessageCircle, title: 'home.feat3', text: 'home.feat3Text' },
+  { icon: Heart, title: 'home.feat4', text: 'home.feat4Text' },
 ]
+/** Three large entry points. Each opens its results directly. */
+const ENTRY_POINTS: { to: string; icon: LucideIcon; title: StringKey; text: StringKey }[] = [
+  { to: '/properties?purpose=sale', icon: Tag, title: 'home.goalBuy', text: 'home.goalBuyText' },
+  { to: '/properties?purpose=rent', icon: KeyRound, title: 'home.goalRent', text: 'home.goalRentText' },
+  { to: '/services', icon: Wrench, title: 'home.goalServices', text: 'home.goalServicesText' },
+]
+
+/** Real category names scrolling in a loop. The list is repeated once so the loop joins up seamlessly. */
+function Marquee({ items }: { items: string[] }) {
+  if (!items.length) return null
+  const row = items.map((label, i) => (
+    <span key={i} className="flex shrink-0 items-center gap-3 px-6 text-lg font-extrabold text-ink">
+      <span className="size-2.5 rounded-full bg-ink" aria-hidden />{label}
+    </span>
+  ))
+  return (
+    <div className="mt-16 overflow-hidden bg-sun py-4 lg:mt-20" aria-hidden>
+      <div className="marquee flex w-max">{row}{row}</div>
+    </div>
+  )
+}
+
+function Goals() {
+  const { t } = useI18n()
+  return (
+    <section className="page mt-12 lg:mt-16" aria-labelledby="goals-title">
+      <h2 id="goals-title" className="mb-5 text-2xl font-bold sm:text-3xl">{t('home.goalsTitle')}</h2>
+      <ul className="grid gap-4 md:grid-cols-3">
+        {ENTRY_POINTS.map(({ to, icon: Icon, title, text }) => (
+          <li key={to}>
+            <Link to={to} className="lift group relative flex h-full items-start gap-4 overflow-hidden rounded-3xl bg-[#0b2a30] p-6 text-white ring-1 ring-white/10 hover:ring-sun/60 sm:p-7">
+              <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-sun text-ink transition group-hover:scale-110">
+                <Icon className="size-7" aria-hidden />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-xl font-extrabold">{t(title)}</span>
+                <span className="mt-1 block text-white/70">{t(text)}</span>
+              </span>
+              <ArrowUpLeft className="absolute end-5 top-5 size-5 text-sun opacity-0 transition group-hover:opacity-100" aria-hidden />
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
 const STEPS: { title: StringKey; text: StringKey }[] = [
   { title: 'home.step1', text: 'home.step1Text' },
   { title: 'home.step2', text: 'home.step2Text' },
@@ -218,18 +265,25 @@ export default function Home() {
   useTitle(undefined)
   return (
     <>
-      <div className="relative isolate overflow-hidden brand-gradient text-white">
-        <span aria-hidden className="drift pointer-events-none absolute -end-24 -top-24 -z-10 size-96 rounded-full bg-sea/60 blur-3xl" />
-        <span aria-hidden className="drift pointer-events-none absolute -bottom-32 start-10 -z-10 size-80 rounded-full bg-sun/25 blur-3xl [animation-delay:-4s]" />
-        <div className="page pb-28 pt-12 lg:pb-36 lg:pt-20">
-          <p className="reveal mb-4 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-sm font-medium">
-            <span className="size-2 rounded-full bg-sun" aria-hidden />{t('home.kicker')}
-          </p>
-          <h1 className="reveal reveal-2 max-w-3xl text-4xl font-bold leading-[1.15] sm:text-5xl lg:text-6xl">{t('home.title')}</h1>
-          <p className="reveal reveal-2 mt-5 max-w-2xl text-lg text-white/80">{t('home.lead')}</p>
-          <QuickActions />
+      <section className="relative isolate overflow-hidden bg-[#061a1e] text-white">
+        <div aria-hidden className="hero-grid pointer-events-none absolute inset-0 -z-10" />
+        <span aria-hidden className="drift pointer-events-none absolute -end-40 -top-40 -z-10 size-[34rem] rounded-full bg-sea/50 blur-3xl" />
+        <span aria-hidden className="drift pointer-events-none absolute -bottom-40 start-0 -z-10 size-96 rounded-full bg-sun/25 blur-3xl [animation-delay:-5s]" />
+        <div className="page grid gap-12 pb-36 pt-14 lg:grid-cols-[1.25fr_0.75fr] lg:items-end lg:pb-44 lg:pt-24">
+          <div>
+            <p className="reveal mb-6 inline-flex items-center gap-2 rounded-full border border-sun/40 bg-sun/10 px-4 py-1.5 text-sm font-semibold text-sun">
+              <span className="relative flex size-2.5" aria-hidden><span className="absolute inline-flex size-full animate-ping rounded-full bg-sun opacity-75" /><span className="relative inline-flex size-2.5 rounded-full bg-sun" /></span>
+              {t('home.kicker')}
+            </p>
+            <h1 className="reveal reveal-2 max-w-4xl text-5xl font-extrabold leading-[1.02] tracking-tight sm:text-6xl lg:text-7xl xl:text-8xl">{t('home.title')}</h1>
+            <p className="reveal reveal-2 mt-6 max-w-xl text-lg text-white/75 sm:text-xl">{t('home.lead')}</p>
+            <QuickActions />
+          </div>
+          <div className="reveal reveal-3">
+            <PlatformStats />
+          </div>
         </div>
-      </div>
+      </section>
 
       <div className="page relative z-10 -mt-20 lg:-mt-28">
         <div className="reveal reveal-3 rounded-3xl bg-white p-4 text-ink shadow-[0_30px_80px_-20px_rgb(10_75_84/0.55)] ring-1 ring-line/60 sm:p-6">
@@ -237,7 +291,40 @@ export default function Home() {
         </div>
       </div>
 
-      <PlatformStats />
+      <Marquee items={categories.map((c) => name(c))} />
+
+      <Goals />
+
+      <Section title={t('home.categories')} text={t('home.categoriesText')} more="/services">
+        <ul className="grid auto-rows-fr grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+          {categories.map((c, i) => (
+            <li key={c.id} className={i === 0 ? 'col-span-2' : ''}>
+              <Link to={`/services?category=${c.id}`}
+                className="lift group flex h-full min-h-28 flex-col justify-between gap-6 rounded-3xl bg-[#0b2a30] p-5 text-white ring-1 ring-white/10 hover:ring-sun/60">
+                <span className="grid size-12 place-items-center rounded-2xl bg-sun/15 text-sun transition group-hover:bg-sun group-hover:text-ink">
+                  <CategoryIcon icon={c.icon} className="size-6" />
+                </span>
+                <span className="text-lg font-bold leading-snug">{name(c)}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </Section>
+
+      {Boolean(services.data?.items.length) && (
+        <Section title={t('home.latestServices')} more="/services">
+          <Grid>{services.data!.items.map((s) => <ServiceCard key={s.id} s={s} />)}</Grid>
+        </Section>
+      )}
+
+      {Boolean(featured.data?.length || featuredServices.data?.length) && (
+        <Section title={t('home.featured')} text={t('home.featuredText')}>
+          <div className="scroll-soft -mx-4 flex snap-x snap-mandatory gap-5 overflow-x-auto px-4 pb-4 sm:mx-0 sm:px-0">
+            {featured.data?.map((p) => <div key={`p-${p.id}`} className="w-[18rem] shrink-0 snap-start sm:w-[22rem]"><PropertyCard p={p} /></div>)}
+            {featuredServices.data?.map((s) => <div key={`s-${s.id}`} className="w-[18rem] shrink-0 snap-start sm:w-[22rem]"><ServiceCard s={s} /></div>)}
+          </div>
+        </Section>
+      )}
 
       <Section id="explore-title" title={t('home.exploreTitle')} text={t('home.exploreText')} more="/properties">
         <Loaded query={latest}>
@@ -261,49 +348,20 @@ export default function Home() {
         </Loaded>
       </Section>
 
-      <section className="page mt-16 lg:mt-20" aria-labelledby="how-title">
-        <h2 id="how-title" className="mb-6 text-2xl font-bold sm:text-3xl">{t('home.howTitle')}</h2>
-        <ol className="grid gap-4 md:grid-cols-3">
-          {STEPS.map((step, i) => (
-            <li key={step.title} className="panel lift relative p-6">
-              <span className="grid size-11 place-items-center rounded-xl bg-sea-deep text-lg font-bold text-white" aria-hidden>{i + 1}</span>
-              <h3 className="mt-4 text-lg font-semibold">{t(step.title)}</h3>
-              <p className="mt-2 text-muted">{t(step.text)}</p>
-            </li>
-          ))}
-        </ol>
+      <section className="mt-16 bg-[#061a1e] py-16 text-white lg:mt-24 lg:py-24" aria-labelledby="how-title">
+        <div className="page">
+          <h2 id="how-title" className="mb-10 text-3xl font-extrabold tracking-tight sm:text-4xl">{t('home.howTitle')}</h2>
+          <ol className="grid gap-8 md:grid-cols-3">
+            {STEPS.map((step, i) => (
+              <li key={step.title} className="border-t-2 border-sun pt-6">
+                <span className="text-6xl font-black tabular-nums text-sun" aria-hidden>0{i + 1}</span>
+                <h3 className="mt-4 text-xl font-bold">{t(step.title)}</h3>
+                <p className="mt-2 text-white/70">{t(step.text)}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
       </section>
-
-      {Boolean(featured.data?.length || featuredServices.data?.length) && (
-        <Section title={t('home.featured')} text={t('home.featuredText')}>
-          <Grid>
-            {featured.data?.map((p) => <PropertyCard key={`p-${p.id}`} p={p} />)}
-            {featuredServices.data?.map((s) => <ServiceCard key={`s-${s.id}`} s={s} />)}
-          </Grid>
-        </Section>
-      )}
-
-      <Section title={t('home.categories')} text={t('home.categoriesText')} more="/services">
-        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
-          {categories.map((c) => (
-            <li key={c.id}>
-              <Link to={`/services?category=${c.id}`}
-                className="lift group flex h-full items-center gap-4 rounded-2xl border border-line bg-white p-4 font-semibold hover:border-sea">
-                <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-sea-soft text-sea-deep transition-colors group-hover:bg-sea-deep group-hover:text-white">
-                  <CategoryIcon icon={c.icon} className="size-6" />
-                </span>
-                <span className="min-w-0 leading-snug">{name(c)}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </Section>
-
-      {Boolean(services.data?.items.length) && (
-        <Section title={t('home.latestServices')} more="/services">
-          <Grid>{services.data!.items.map((s) => <ServiceCard key={s.id} s={s} />)}</Grid>
-        </Section>
-      )}
 
       {Boolean(trusted.data?.length) && (
         <Section title={t('home.trusted')} text={t('home.trustedText')}>
@@ -311,29 +369,30 @@ export default function Home() {
         </Section>
       )}
 
-      <section className="page mt-16 lg:mt-20" aria-labelledby="why-title">
-        <h2 id="why-title" className="mb-6 text-2xl font-bold sm:text-3xl">{t('home.whyTitle')}</h2>
-        <ul className="grid gap-4 md:grid-cols-3">
-          {WHY.map(({ icon: Icon, title, text }) => (
-            <li key={title} className="panel p-6">
-              <span className="grid size-12 place-items-center rounded-xl bg-sun/15 text-ember"><Icon className="size-6" aria-hidden /></span>
-              <h3 className="mt-4 text-lg font-semibold">{t(title)}</h3>
-              <p className="mt-2 text-muted">{t(text)}</p>
+      <section className="page mt-16 lg:mt-24" aria-labelledby="features-title">
+        <h2 id="features-title" className="mb-6 text-2xl font-bold sm:text-3xl">{t('home.featTitle')}</h2>
+        <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+          {FEATURES.map(({ icon: Icon, title, text }, i) => (
+            <li key={title} className={`lift rounded-3xl p-6 ${i === 0 ? 'bg-sun text-ink' : 'border border-line bg-white'}`}>
+              <span className={`grid size-12 place-items-center rounded-2xl ${i === 0 ? 'bg-ink text-sun' : 'bg-sun/15 text-ember'}`}>
+                <Icon className="size-6" aria-hidden />
+              </span>
+              <h3 className="mt-6 text-lg font-bold">{t(title)}</h3>
+              <p className={`mt-2 ${i === 0 ? 'text-ink/75' : 'text-muted'}`}>{t(text)}</p>
             </li>
           ))}
         </ul>
       </section>
 
-      <section className="page mb-16 mt-16 lg:mt-20" aria-labelledby="cta-title">
-        <div className="relative isolate flex flex-wrap items-center justify-between gap-8 overflow-hidden rounded-3xl brand-gradient p-8 text-white shadow-(--shadow-lift) sm:p-12">
-          <span aria-hidden className="drift pointer-events-none absolute -end-16 -top-16 -z-10 size-72 rounded-full bg-sun/30 blur-3xl" />
+      <section className="page mb-16 mt-16 lg:mt-24" aria-labelledby="cta-title">
+        <div className="relative isolate flex flex-wrap items-center justify-between gap-8 overflow-hidden rounded-3xl bg-sun p-8 text-ink sm:p-12">
           <div className="max-w-2xl">
-            <h2 id="cta-title" className="text-2xl font-bold sm:text-3xl">{t('home.ctaTitle')}</h2>
-            <p className="mt-2 text-white/80">{t('home.ctaText')}</p>
+            <h2 id="cta-title" className="text-3xl font-extrabold tracking-tight sm:text-4xl">{t('home.ctaTitle')}</h2>
+            <p className="mt-3 text-ink/75">{t('home.ctaText')}</p>
           </div>
           <div className="flex flex-wrap gap-3">
-            <Link to="/account/properties/new" className="btn bg-sun text-ink hover:bg-sun/90"><Zap aria-hidden />{t('nav.addListing')}</Link>
-            <Link to="/account/services/new" className="btn border border-white/30 bg-white/10 text-white hover:bg-white hover:text-sea-deep">
+            <Link to="/account/properties/new" className="btn bg-ink text-white hover:bg-ink/90"><Zap aria-hidden />{t('nav.addListing')}</Link>
+            <Link to="/account/services/new" className="btn border border-ink/30 bg-white/40 text-ink hover:bg-white">
               <Armchair aria-hidden />{t('account.addService')}
             </Link>
           </div>

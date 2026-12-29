@@ -44,102 +44,102 @@ function PasswordField({ label, isNew }: { label: string; isNew?: boolean }) {
   )
 }
 
-export function Login() {
-  const { t } = useI18n()
-  const { user } = useSession()
-  const next = useNext()
-  const login = useMutation({
-    mutationFn: async (form: FormData) => {
-      const { error } = await supabase.auth.signInWithPassword({ email: text(form, 'email'), password: String(form.get('password')) })
-      if (error) throw error
-    },
-  })
-  if (user) return <Navigate to={next} replace />
-  const submit = (e: FormEvent<HTMLFormElement>) => { e.preventDefault(); login.mutate(new FormData(e.currentTarget)) }
-  return (
-    <AuthPage title={t('nav.login')}>
-      <form onSubmit={submit} className="space-y-4">
-        {authLinkError && !login.isError && <ErrorNotice error={{ code: authLinkError }} />}
-        {next !== '/account/listings' && !authLinkError && <Notice>{t('auth.loginToContinue')}</Notice>}
-        <EmailField />
-        <PasswordField label={t('auth.password')} />
-        <ErrorNotice error={login.error} />
-        <button className="btn btn-primary w-full" disabled={login.isPending}>{t('nav.login')}</button>
-        <p><Link to="/forgot-password" className="link">{t('auth.forgot')}</Link></p>
-        <p>{t('auth.noAccount')} <Link to={withNext('/signup', next)} className="link">{t('nav.signup')}</Link></p>
-      </form>
-    </AuthPage>
-  )
-}
-
-export function Signup() {
+/** Passwordless: the visitor gets a one-time code by email and types it in. No link, no password. */
+function CodeForm({ mode }: { mode: 'login' | 'signup' }) {
   const { t, language } = useI18n()
   const { user } = useSession()
   const next = useNext()
   const [type, setType] = useState<'customer' | 'provider' | 'agency'>('customer')
-  const [sentTo, setSentTo] = useState<string>()
-  const signup = useMutation({
+  const [email, setEmail] = useState<string>()
+  const isSignup = mode === 'signup'
+  const send = useMutation({
     mutationFn: async (form: FormData) => {
-      const email = text(form, 'email')
-      const { data, error } = await supabase.auth.signUp({
-        email,
-        password: String(form.get('password')),
-        options: {
-          emailRedirectTo: window.location.origin + next,
-          data: { full_name: text(form, 'name'), phone: text(form, 'phone'), account_type: type, locale: language },
-        },
-      })
+      const address = text(form, 'email')
+      const profile = isSignup
+        ? { full_name: text(form, 'name'), phone: text(form, 'phone'), account_type: type, locale: language }
+        : undefined
+      const { error } = await supabase.auth.signInWithOtp({ email: address, options: { shouldCreateUser: isSignup, data: profile } })
       if (error) throw error
-      if (!data.session) setSentTo(email)
+      setEmail(address)
     },
   })
   const resend = useMutation({
     mutationFn: async () => {
-      const { error } = await supabase.auth.resend({
-        type: 'signup', email: sentTo!, options: { emailRedirectTo: window.location.origin + next },
-      })
+      const { error } = await supabase.auth.signInWithOtp({ email: email!, options: { shouldCreateUser: isSignup } })
+      if (error) throw error
+    },
+  })
+  const verify = useMutation({
+    mutationFn: async (form: FormData) => {
+      const { error } = await supabase.auth.verifyOtp({ email: email!, token: text(form, 'code'), type: 'email' })
       if (error) throw error
     },
   })
   if (user) return <Navigate to={next} replace />
 
-  if (sentTo) {
+  const otherPage = isSignup
+    ? <p>{t('auth.haveAccount')} <Link to={withNext('/login', next)} className="link">{t('nav.login')}</Link></p>
+    : <p>{t('auth.noAccount')} <Link to={withNext('/signup', next)} className="link">{t('nav.signup')}</Link></p>
+
+  if (!email) {
+    const submit = (e: FormEvent<HTMLFormElement>) => { e.preventDefault(); send.mutate(new FormData(e.currentTarget)) }
     return (
-      <AuthPage title={t('auth.checkEmail')}>
-        <div className="space-y-4">
-          <Notice tone="success">{t('auth.checkEmailText', { email: sentTo })}</Notice>
-          <ErrorNotice error={resend.error} />
-          {resend.isSuccess && <Notice tone="success">{t('auth.resent')}</Notice>}
-          <button type="button" className="btn btn-secondary" disabled={resend.isPending} onClick={() => resend.mutate()}>{t('auth.resend')}</button>
-          <p>{t('auth.haveAccount')} <Link to={withNext('/login', next)} className="link">{t('nav.login')}</Link></p>
-        </div>
-      </AuthPage>
+      <form onSubmit={submit} className="space-y-4">
+        {!isSignup && authLinkError && <ErrorNotice error={{ code: authLinkError }} />}
+        {next !== '/account/listings' && !authLinkError && <Notice>{t('auth.loginToContinue')}</Notice>}
+        {isSignup && (
+          <>
+            <Choice label={t('auth.accountType')} name="type" value={type} onChange={setType} options={[
+              { value: 'customer', label: t('auth.customer'), hint: t('auth.customerHint') },
+              { value: 'provider', label: t('provider.service_provider'), hint: t('auth.providerHint') },
+              { value: 'agency', label: t('provider.agency'), hint: t('auth.agencyHint') },
+            ]} />
+            <Field label={t('auth.name')}>
+              {(props) => <input {...props} name="name" required minLength={2} maxLength={120} autoComplete="name" dir="auto" className="input" />}
+            </Field>
+            <Field label={t('auth.phone')} hint={t('error.phone')} optional>
+              {(props) => <input {...props} name="phone" type="tel" dir="ltr" pattern={PHONE_PATTERN} title={t('error.phone')} autoComplete="tel" className="input" />}
+            </Field>
+          </>
+        )}
+        <EmailField />
+        <Notice>{t('auth.noPassword')}</Notice>
+        <ErrorNotice error={send.error} />
+        <button className="btn btn-primary w-full" disabled={send.isPending}>{t('auth.sendCode')}</button>
+        {otherPage}
+      </form>
     )
   }
 
-  const submit = (e: FormEvent<HTMLFormElement>) => { e.preventDefault(); signup.mutate(new FormData(e.currentTarget)) }
+  const submit = (e: FormEvent<HTMLFormElement>) => { e.preventDefault(); verify.mutate(new FormData(e.currentTarget)) }
   return (
-    <AuthPage title={t('nav.signup')}>
+    <div className="space-y-4">
+      <Notice tone="success">{t('auth.codeSent', { email })}</Notice>
       <form onSubmit={submit} className="space-y-4">
-        <Choice label={t('auth.accountType')} name="type" value={type} onChange={setType} options={[
-          { value: 'customer', label: t('auth.customer'), hint: t('auth.customerHint') },
-          { value: 'provider', label: t('provider.service_provider'), hint: t('auth.providerHint') },
-          { value: 'agency', label: t('provider.agency'), hint: t('auth.agencyHint') },
-        ]} />
-        <Field label={t('auth.name')}>
-          {(props) => <input {...props} name="name" required minLength={2} maxLength={120} autoComplete="name" dir="auto" className="input" />}
+        <Field label={t('auth.code')}>
+          {(props) => <input {...props} name="code" inputMode="numeric" autoComplete="one-time-code" required pattern="[0-9]{6,8}" maxLength={8} dir="ltr" className="input tracking-widest" />}
         </Field>
-        <Field label={t('auth.phone')} hint={t('error.phone')} optional>
-          {(props) => <input {...props} name="phone" type="tel" dir="ltr" pattern={PHONE_PATTERN} title={t('error.phone')} autoComplete="tel" className="input" />}
-        </Field>
-        <EmailField />
-        <PasswordField label={t('auth.password')} isNew />
-        <ErrorNotice error={signup.error} />
-        <button className="btn btn-primary w-full" disabled={signup.isPending}>{t('nav.signup')}</button>
-        <p>{t('auth.haveAccount')} <Link to={withNext('/login', next)} className="link">{t('nav.login')}</Link></p>
+        {verify.isError && <Notice tone="error">{t('auth.codeWrong')}</Notice>}
+        <button className="btn btn-primary w-full" disabled={verify.isPending}>{t('auth.verify')}</button>
       </form>
-    </AuthPage>
+      <div className="flex flex-wrap gap-2">
+        <button type="button" className="btn btn-secondary btn-small" disabled={resend.isPending} onClick={() => resend.mutate()}>{t('auth.resend')}</button>
+        <button type="button" className="btn btn-quiet btn-small" onClick={() => { setEmail(undefined); verify.reset() }}>{t('auth.changeEmail')}</button>
+      </div>
+      <ErrorNotice error={resend.error} />
+      {resend.isSuccess && <Notice tone="success">{t('auth.resent')}</Notice>}
+    </div>
   )
+}
+
+export function Login() {
+  const { t } = useI18n()
+  return <AuthPage title={t('nav.login')}><CodeForm mode="login" /></AuthPage>
+}
+
+export function Signup() {
+  const { t } = useI18n()
+  return <AuthPage title={t('nav.signup')}><CodeForm mode="signup" /></AuthPage>
 }
 
 export function ForgotPassword() {

@@ -3,6 +3,7 @@ import type {
   AdminUser, Category, Conversation, ListingStatus, Media, Message, Profile, ProfileDetails, Property, PropertyCard,
   PropertyPin, Provider, ProviderDocument, ProviderKind, Region, RegionCount, Report, ReportReason, ReportStatus, Request, RequestStatus, Review, Role,
   Service, ServiceCard, ServicePin,
+  AppNotification,
 } from './types'
 
 export const PAGE_SIZE = 24
@@ -92,8 +93,9 @@ export function searchProperties(f: PropertyFilters, offset = 0, limit = PAGE_SI
   return page<PropertyCard>(query.range(offset, offset + limit - 1))
 }
 
+// Pins carry the cover photo for the map popup. The list cards use PROPERTY_CARD, which already selects media.
 export const getPropertyPins = (f: PropertyFilters) =>
-  rows<PropertyPin[]>(propertyQuery(f, PROPERTY_PIN).limit(PIN_LIMIT))
+  rows<PropertyPin[]>(propertyQuery(f, `${PROPERTY_PIN},media(storage_path,position)`).limit(PIN_LIMIT))
 
 function serviceQuery(f: ServiceFilters, columns: string) {
   let query = f.near
@@ -117,7 +119,7 @@ export function searchServices(f: ServiceFilters, offset = 0, limit = PAGE_SIZE)
 }
 
 export const getServicePins = (f: ServiceFilters) =>
-  rows<ServicePin[]>(serviceQuery(f, SERVICE_PIN).not('lat', 'is', null).limit(PIN_LIMIT))
+  rows<ServicePin[]>(serviceQuery(f, `${SERVICE_PIN},media(storage_path,position)`).not('lat', 'is', null).limit(PIN_LIMIT))
 
 export function searchProviders(f: { q?: string; region?: string; kind?: string }, offset = 0, limit = PAGE_SIZE) {
   let query = supabase.from('providers').select('*', { count: 'exact' }).eq('is_suspended', false)
@@ -330,6 +332,22 @@ export const sendMessage = (conversationId: string, body: string) =>
 export const markRead = (conversationId: string) =>
   rows(supabase.rpc('mark_conversation_read', { p_conversation_id: conversationId }))
 /** Conversation ids of every unread message sent to me. */
+// Notifications ----------------------------------------------------------------
+export const getNotifications = () =>
+  rows<AppNotification[]>(supabase.from('notifications')
+    .select('id,kind,request_id,created_at,read_at,request:requests(subject)')
+    .order('created_at', { ascending: false }).limit(50))
+
+export const getUnreadNotificationCount = async () => {
+  const { data, error } = await supabase.rpc('unread_notification_count')
+  if (error) throw error
+  return data as number
+}
+
+/** Marks every unread notification of the caller as read. RLS limits the update to their own rows. */
+export const markNotificationsRead = () =>
+  rows(supabase.from('notifications').update({ read_at: new Date().toISOString() }).is('read_at', null).select('id'))
+
 export const getUnread = async (userId: string) =>
   (await rows<{ conversation_id: string }[]>(
     supabase.from('messages').select('conversation_id').is('read_at', null).neq('sender_id', userId).limit(500)))

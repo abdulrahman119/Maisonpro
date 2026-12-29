@@ -2,7 +2,7 @@ import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import { List, LocateFixed, Map as MapIcon, X } from 'lucide-react'
 import { useMemo, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router'
-import { PAGE_SIZE, type Area, type Near } from '../lib/api'
+import { PAGE_SIZE, publicUrl, type Area, type Near } from '../lib/api'
 import { errorText } from '../lib/errors'
 import { locateUser } from '../lib/geo'
 import { useI18n } from '../lib/i18n'
@@ -125,7 +125,20 @@ function PlaceFilter({ filters }: { filters: Filters }) {
   )
 }
 
-export interface MapItem extends LatLng { id: string; title: string; label: string; tone: PinTone; to: string; detail: string }
+export interface MapItem extends LatLng { id: string; title: string; label: string; tone: PinTone; to: string; detail: string; image?: string }
+
+/** The card shown when a visitor taps a map pin: photo, price, title and one clear button. */
+function MapPopup({ item }: { item: MapItem }) {
+  const { t } = useI18n()
+  return (
+    <div className="w-60">
+      {item.image && <img src={publicUrl('listing-images', item.image)} alt="" loading="lazy" className="mb-2 aspect-[16/10] w-full rounded-lg object-cover" />}
+      <p className="text-lg font-bold text-sea-deep">{item.detail}</p>
+      <p dir="auto" className="line-clamp-2 font-semibold">{item.title}</p>
+      <Link to={item.to} className="btn btn-primary btn-small mt-3 w-full">{t('home.viewListing')}</Link>
+    </div>
+  )
+}
 
 /** Results on one side and the same results on a live map on the other. */
 export function Browse<T extends { id: string }, P>({ title, filters, controls, sort, queryKey, search, pins, toItem, render, empty }: {
@@ -202,8 +215,7 @@ export function Browse<T extends { id: string }, P>({ title, filters, controls, 
             {filters.near && <YouPin at={filters.near} km={filters.near.km} />}
             {items.map((item) => (
               <Pin key={item.id} at={item} label={item.label} tone={item.tone} title={item.title}>
-                <Link to={item.to} dir="auto" className="map-link font-semibold">{item.title}</Link>
-                <span dir="auto" className="block">{item.detail}</span>
+                <MapPopup item={item} />
               </Pin>
             ))}
           </BaseMap>

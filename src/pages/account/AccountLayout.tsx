@@ -1,5 +1,5 @@
 import {
-  Building2, ClipboardList, Heart, LogOut, MessagesSquare, PlusCircle, ShieldCheck, Store, UserRound, type LucideIcon,
+  Bell, Building2, ClipboardList, Heart, LogOut, MessagesSquare, PlusCircle, ShieldCheck, Store, UserRound, type LucideIcon,
 } from 'lucide-react'
 import { NavLink, useNavigate } from 'react-router'
 import { PageOutlet } from '../../components/PageOutlet'
@@ -19,6 +19,7 @@ export default function AccountLayout() {
     ['listings', 'account.listings', Building2],
     ['requests', 'account.requests', ClipboardList],
     ['messages', 'account.messages', MessagesSquare],
+    ['notifications', 'account.notifications', Bell],
     ['favorites', 'account.favorites', Heart],
     ['business', 'account.business', Store],
     ['profile', 'account.profile', UserRound],
