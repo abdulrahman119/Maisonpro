@@ -58,8 +58,9 @@ function ListingsShortcut() {
   const { data: unread } = useUnread()
   const to = user ? '/account/listings' : '/login?next=%2Faccount%2Flistings'
   return (
-    <Link to={to} className="btn btn-secondary btn-small relative shrink-0">
-      <Building2 aria-hidden />{t('account.listings')}
+    <Link to={to} className="btn btn-secondary btn-small relative min-w-0 shrink py-1 leading-tight">
+      <Building2 aria-hidden />
+      <span className="max-w-24 text-start text-xs sm:max-w-none sm:text-sm">{t('account.listings')}</span>
       {Boolean(unread?.length) && <span className="absolute -top-2 -end-2 size-3 rounded-full bg-ember" aria-hidden />}
     </Link>
   )
