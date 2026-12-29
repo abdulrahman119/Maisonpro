@@ -5,6 +5,7 @@ import { updateProfileDetails } from '../lib/api'
 import { useI18n } from '../lib/i18n'
 import { useSession, useUnread, useUnreadNotifications } from '../lib/session'
 import { LANGUAGES, type Language, type StringKey } from '../lib/strings'
+import { NoticeToast } from './Toast'
 import { PageOutlet } from './PageOutlet'
 import { Avatar } from './ui'
 
@@ -153,6 +154,7 @@ export function Layout() {
           </nav>
         </div>
       </footer>
+      <NoticeToast />
     </div>
   )
 }

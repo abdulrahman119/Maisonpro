@@ -3,6 +3,8 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { createContext, use, useEffect, useState, type ReactNode } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router'
 import { Spinner } from '../components/ui'
+import { announce } from './alerts'
+import type { NotificationKind } from './types'
 import { getFavoriteIds, getProfile, getProfileDetails, getRegions, getCategories, getUnread, getUnreadNotificationCount } from './api'
 import { supabase } from './supabase'
 import type { Profile } from './types'
@@ -38,9 +40,16 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     if (!userId) return
     const refresh = (...keys: string[]) => keys.forEach((key) => queryClient.invalidateQueries({ queryKey: [key] }))
     const channel = supabase.channel(`inbox-${userId}`)
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' },
-        () => refresh('messages', 'conversations', 'unread'))
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, (payload) => {
+        refresh('messages', 'conversations', 'unread')
+        // Your own messages stay silent.
+        if ((payload.new as { sender_id?: string }).sender_id !== userId) announce('message')
+      })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'requests' }, () => refresh('requests'))
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'notifications' }, (payload) => {
+        refresh('notifications')
+        announce((payload.new as { kind: NotificationKind }).kind)
+      })
       .subscribe()
     return () => void supabase.removeChannel(channel)
   }, [userId, queryClient])

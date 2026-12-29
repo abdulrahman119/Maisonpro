@@ -1,9 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ClipboardList, Star, Wrench, type LucideIcon } from 'lucide-react'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { Empty, Loaded } from '../../components/ui'
 import { getNotifications, markNotificationsRead } from '../../lib/api'
+import { alertsEnabled, setAlertsEnabled } from '../../lib/alerts'
 import { useI18n, useTitle } from '../../lib/i18n'
 import type { NotificationKind } from '../../lib/types'
 import type { StringKey } from '../../lib/strings'
@@ -32,9 +33,37 @@ export default function Notifications() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hasUnread])
 
+  const [alerts, setAlerts] = useState(alertsEnabled)
+  const [permission, setPermission] = useState<NotificationPermission | 'unsupported'>(
+    typeof Notification === 'undefined' ? 'unsupported' : Notification.permission)
+  const toggleAlerts = () => { setAlertsEnabled(!alerts); setAlerts(!alerts) }
+  const allowDevice = () => { void Notification.requestPermission().then(setPermission) }
+
   return (
     <section className="grid gap-4">
       <h1 className="text-2xl font-bold">{t('account.notifications')}</h1>
+      <div className="grid gap-3 rounded-2xl border border-line bg-white p-4 sm:grid-cols-2">
+        <div className="flex items-center justify-between gap-4">
+          <div>
+            <p className="font-semibold">{t('notif.alerts')}</p>
+            <p className="text-sm text-muted">{t('notif.alertsText')}</p>
+          </div>
+          <button type="button" role="switch" aria-checked={alerts} onClick={toggleAlerts}
+            className={`relative h-7 w-12 shrink-0 rounded-full transition ${alerts ? 'bg-sea' : 'bg-line'}`}>
+            <span className={`absolute top-0.5 size-6 rounded-full bg-white shadow transition ${alerts ? 'start-[1.375rem]' : 'start-0.5'}`} aria-hidden />
+          </button>
+        </div>
+        {permission === 'default' && (
+          <div className="flex items-center justify-between gap-4">
+            <div>
+              <p className="font-semibold">{t('notif.deviceOn')}</p>
+              <p className="text-sm text-muted">{t('notif.deviceOnText')}</p>
+            </div>
+            <button type="button" onClick={allowDevice} className="btn btn-primary shrink-0">{t('notif.deviceOn')}</button>
+          </div>
+        )}
+        {permission === 'denied' && <p className="text-sm text-ember sm:col-span-2">{t('notif.blocked')}</p>}
+      </div>
       <Loaded query={query}>
         {(items) => items.length ? (
           <ul className="grid gap-3">
