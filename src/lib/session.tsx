@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { createContext, use, useEffect, useState, type ReactNode } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router'
 import { Spinner } from '../components/ui'
-import { getFavoriteIds, getProfile, getProfileDetails, getRegions, getCategories, getUnread } from './api'
+import { getFavoriteIds, getProfile, getProfileDetails, getRegions, getCategories, getUnread, getUnreadNotificationCount } from './api'
 import { supabase } from './supabase'
 import type { Profile } from './types'
 
@@ -94,6 +94,15 @@ export function useProfileDetails() {
 export function useFavoriteIds() {
   const userId = useSession().user?.id
   return useQuery({ queryKey: ['favorite-ids', userId], queryFn: getFavoriteIds, enabled: Boolean(userId) })
+}
+export function useUnreadNotifications() {
+  const userId = useSession().user?.id
+  return useQuery({
+    queryKey: ['notifications', 'unread', userId],
+    queryFn: getUnreadNotificationCount,
+    enabled: Boolean(userId),
+    refetchInterval: 60_000,
+  })
 }
 export function useUnread() {
   const userId = useSession().user?.id

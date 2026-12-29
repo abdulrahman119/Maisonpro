@@ -1,9 +1,9 @@
-import { Armchair, Building2, Menu, Plus, X } from 'lucide-react'
+import { Armchair, Bell, Building2, Menu, Plus, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { updateProfileDetails } from '../lib/api'
 import { useI18n } from '../lib/i18n'
-import { useSession, useUnread } from '../lib/session'
+import { useSession, useUnread, useUnreadNotifications } from '../lib/session'
 import { LANGUAGES, type Language, type StringKey } from '../lib/strings'
 import { PageOutlet } from './PageOutlet'
 import { Avatar } from './ui'
@@ -70,6 +70,7 @@ function AccountLinks() {
   const { t, number } = useI18n()
   const { user, profile } = useSession()
   const { data: unread } = useUnread()
+  const { data: unreadNotes = 0 } = useUnreadNotifications()
   if (user === undefined) return null
   if (!user) {
     return (
@@ -81,6 +82,14 @@ function AccountLinks() {
   }
   return (
     <>
+      <Link to="/account/notifications" className="btn btn-quiet relative min-w-11 px-2" aria-label={t('account.notifications')}>
+        <Bell aria-hidden />
+        {unreadNotes > 0 && (
+          <span className="absolute -top-1 -end-1 grid h-5 min-w-5 place-items-center rounded-full bg-ember px-1 text-xs font-semibold text-white">
+            {number(unreadNotes)}
+          </span>
+        )}
+      </Link>
       <Link to={unread?.length ? '/account/messages' : '/account/listings'} className="btn btn-secondary relative">
         <Avatar name={profile?.full_name ?? ''} path={profile?.avatar_path ?? null} size="size-7 text-sm" />
         {t('nav.account')}

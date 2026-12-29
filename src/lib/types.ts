@@ -207,3 +207,14 @@ export interface Report {
 
 export interface ProviderDocument { id: string; storage_path: string; file_name: string; created_at: string }
 export interface AdminUser { id: string; email: string; full_name: string; role: Role; created_at: string }
+
+export type NotificationKind = 'request_received' | 'request_updated' | 'review_received'
+
+export interface AppNotification {
+  id: string
+  kind: NotificationKind
+  request_id: string | null
+  created_at: string
+  read_at: string | null
+  request: { subject: string } | null
+}

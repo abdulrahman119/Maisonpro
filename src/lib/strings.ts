@@ -384,6 +384,13 @@ export const strings = {
 
   // Account area
   'account.listings': ['إعلاناتي', 'Mes annonces', 'My listings'],
+  'account.notifications': ['الإشعارات', 'Notifications', 'Notifications'],
+  'notif.requestReceived': ['وصلك طلب جديد', 'Nouvelle demande reçue', 'You received a new request'],
+  'notif.requestUpdated': ['تغيّرت حالة طلبك', 'Le statut de votre demande a changé', 'Your request status changed'],
+  'notif.reviewReceived': ['وصلك تقييم جديد', 'Vous avez reçu un nouvel avis', 'You received a new review'],
+  'notif.empty': ['لا توجد إشعارات بعد', 'Aucune notification pour le moment', 'No notifications yet'],
+  'notif.emptyHint': ['ستظهر هنا الطلبات والتقييمات الجديدة.', 'Les nouvelles demandes et avis apparaîtront ici.', 'New requests and reviews will appear here.'],
+  'notif.open': ['فتح', 'Ouvrir', 'Open'],
   'account.requests': ['الطلبات', 'Demandes', 'Requests'],
   'account.messages': ['الرسائل', 'Messages', 'Messages'],
   'account.favorites': ['المفضلة', 'Favoris', 'Favorites'],

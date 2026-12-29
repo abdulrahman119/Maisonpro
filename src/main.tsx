@@ -19,6 +19,7 @@ const PropertyForm = lazy(() => import('./pages/account/ListingForm').then((m) =
 const ServiceForm = lazy(() => import('./pages/account/ListingForm').then((m) => ({ default: m.ServiceForm })))
 const Requests = lazy(() => import('./pages/account/Requests'))
 const Messages = lazy(() => import('./pages/account/Messages'))
+const Notifications = lazy(() => import('./pages/account/Notifications'))
 const Favorites = lazy(() => import('./pages/account/Favorites'))
 const Business = lazy(() => import('./pages/account/Business'))
 const ProfilePage = lazy(() => import('./pages/account/ProfilePage'))
@@ -54,6 +55,7 @@ function App() {
                   <Route path="services/:id" element={<ServiceForm />} />
                   <Route path="requests" element={<Requests />} />
                   <Route path="messages/:id?" element={<Messages />} />
+                  <Route path="notifications" element={<Notifications />} />
                   <Route path="favorites" element={<Favorites />} />
                   <Route path="business" element={<Business />} />
                   <Route path="profile" element={<ProfilePage />} />
