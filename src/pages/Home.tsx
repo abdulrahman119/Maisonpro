@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { Armchair, Flag, Heart, KeyRound, LocateFixed, MessageCircle, Search, Star, Tag, Wrench, Zap, type LucideIcon } from 'lucide-react'
+import { ArrowUpLeft, Armchair, Flag, Heart, KeyRound, LocateFixed, MessageCircle, Search, Star, Tag, Wrench, Zap, type LucideIcon } from 'lucide-react'
 import { useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { CategoryIcon, Grid, PropertyCard, ProviderCard, ServiceCard, sortedMedia } from '../components/Cards'
@@ -208,6 +208,21 @@ const ENTRY_POINTS: { to: string; icon: LucideIcon; title: StringKey; text: Stri
   { to: '/services', icon: Wrench, title: 'home.goalServices', text: 'home.goalServicesText' },
 ]
 
+/** Real category names scrolling in a loop. The list is repeated once so the loop joins up seamlessly. */
+function Marquee({ items }: { items: string[] }) {
+  if (!items.length) return null
+  const row = items.map((label, i) => (
+    <span key={i} className="flex shrink-0 items-center gap-3 px-6 text-lg font-extrabold text-ink">
+      <span className="size-2.5 rounded-full bg-ink" aria-hidden />{label}
+    </span>
+  ))
+  return (
+    <div className="mt-16 overflow-hidden bg-sun py-4 lg:mt-20" aria-hidden>
+      <div className="marquee flex w-max">{row}{row}</div>
+    </div>
+  )
+}
+
 function Goals() {
   const { t } = useI18n()
   return (
@@ -216,14 +231,15 @@ function Goals() {
       <ul className="grid gap-4 md:grid-cols-3">
         {ENTRY_POINTS.map(({ to, icon: Icon, title, text }) => (
           <li key={to}>
-            <Link to={to} className="lift group flex h-full items-start gap-4 rounded-2xl border border-line bg-white p-5 hover:border-sea sm:p-6">
-              <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-sea-deep text-white transition group-hover:bg-sun group-hover:text-ink">
+            <Link to={to} className="lift group relative flex h-full items-start gap-4 overflow-hidden rounded-3xl bg-[#0b2a30] p-6 text-white ring-1 ring-white/10 hover:ring-sun/60 sm:p-7">
+              <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-sun text-ink transition group-hover:scale-110">
                 <Icon className="size-7" aria-hidden />
               </span>
-              <span className="min-w-0">
-                <span className="block text-lg font-bold">{t(title)}</span>
-                <span className="mt-1 block text-muted">{t(text)}</span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-xl font-extrabold">{t(title)}</span>
+                <span className="mt-1 block text-white/70">{t(text)}</span>
               </span>
+              <ArrowUpLeft className="absolute end-5 top-5 size-5 text-sun opacity-0 transition group-hover:opacity-100" aria-hidden />
             </Link>
           </li>
         ))}
@@ -249,15 +265,17 @@ export default function Home() {
   useTitle(undefined)
   return (
     <>
-      <div className="relative isolate overflow-hidden brand-gradient text-white">
-        <span aria-hidden className="drift pointer-events-none absolute -end-24 -top-24 -z-10 size-96 rounded-full bg-sea/60 blur-3xl" />
-        <span aria-hidden className="drift pointer-events-none absolute -bottom-32 start-10 -z-10 size-80 rounded-full bg-sun/25 blur-3xl [animation-delay:-4s]" />
-        <div className="page pb-28 pt-12 lg:pb-36 lg:pt-20">
-          <p className="reveal mb-4 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-sm font-medium">
-            <span className="size-2 rounded-full bg-sun" aria-hidden />{t('home.kicker')}
+      <div className="relative isolate overflow-hidden bg-[#061a1e] text-white">
+        <div aria-hidden className="hero-grid pointer-events-none absolute inset-0 -z-10" />
+        <span aria-hidden className="drift pointer-events-none absolute -end-40 -top-40 -z-10 size-[32rem] rounded-full bg-sea/50 blur-3xl" />
+        <span aria-hidden className="drift pointer-events-none absolute -bottom-40 start-0 -z-10 size-96 rounded-full bg-sun/25 blur-3xl [animation-delay:-5s]" />
+        <div className="page pb-32 pt-12 lg:pb-40 lg:pt-24">
+          <p className="reveal mb-5 inline-flex items-center gap-2 rounded-full border border-sun/40 bg-sun/10 px-4 py-1.5 text-sm font-semibold text-sun">
+            <span className="relative flex size-2.5" aria-hidden><span className="absolute inline-flex size-full animate-ping rounded-full bg-sun opacity-75" /><span className="relative inline-flex size-2.5 rounded-full bg-sun" /></span>
+            {t('home.kicker')}
           </p>
-          <h1 className="reveal reveal-2 max-w-3xl text-4xl font-bold leading-[1.15] sm:text-5xl lg:text-6xl">{t('home.title')}</h1>
-          <p className="reveal reveal-2 mt-5 max-w-2xl text-lg text-white/80">{t('home.lead')}</p>
+          <h1 className="reveal reveal-2 max-w-4xl text-5xl font-extrabold leading-[1.05] tracking-tight sm:text-6xl lg:text-7xl">{t('home.title')}</h1>
+          <p className="reveal reveal-2 mt-6 max-w-2xl text-lg text-white/75 sm:text-xl">{t('home.lead')}</p>
           <QuickActions />
         </div>
       </div>
@@ -267,6 +285,8 @@ export default function Home() {
           <SearchPanel />
         </div>
       </div>
+
+      <Marquee items={categories.map((c) => name(c))} />
 
       <PlatformStats />
 

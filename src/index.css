@@ -98,6 +98,7 @@ dialog::backdrop { background: rgb(16 38 43 / 0.55); }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, ::before, ::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+  .marquee { animation: none; }
 }
 
 /* Motion ------------------------------------------------------------------- */
@@ -107,6 +108,14 @@ dialog::backdrop { background: rgb(16 38 43 / 0.55); }
 .reveal-2 { animation-delay: 0.1s; }
 .reveal-3 { animation-delay: 0.2s; }
 .drift { animation: drift 9s ease-in-out infinite; }
+@keyframes marquee { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-50%, 0, 0); } }
+.marquee { animation: marquee 38s linear infinite; }
+.marquee:hover { animation-play-state: paused; }
+.hero-grid {
+  background-image: linear-gradient(rgb(255 255 255 / 0.06) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / 0.06) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(ellipse at 60% 20%, #000 30%, transparent 75%);
+}
 .lift { transition: transform 0.25s ease, box-shadow 0.25s ease; }
 .lift:hover { transform: translateY(-3px); box-shadow: 0 18px 40px -18px rgb(16 38 43 / 0.35); }
 
