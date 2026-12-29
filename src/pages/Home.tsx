@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { Armchair, BadgeCheck, KeyRound, LocateFixed, MessageCircle, Search, ShieldCheck, Tag, Wrench, Zap, type LucideIcon } from 'lucide-react'
+import { Armchair, Flag, Heart, KeyRound, LocateFixed, MessageCircle, Search, Star, Tag, Wrench, Zap, type LucideIcon } from 'lucide-react'
 import { useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { CategoryIcon, Grid, PropertyCard, ProviderCard, ServiceCard, sortedMedia } from '../components/Cards'
@@ -195,11 +195,42 @@ function QuickActions() {
   )
 }
 
-const WHY: { icon: LucideIcon; title: StringKey; text: StringKey }[] = [
-  { icon: ShieldCheck, title: 'home.why1', text: 'home.why1Text' },
-  { icon: BadgeCheck, title: 'home.why2', text: 'home.why2Text' },
-  { icon: MessageCircle, title: 'home.why3', text: 'home.why3Text' },
+const FEATURES: { icon: LucideIcon; title: StringKey; text: StringKey }[] = [
+  { icon: Star, title: 'home.feat1', text: 'home.feat1Text' },
+  { icon: Flag, title: 'home.feat2', text: 'home.feat2Text' },
+  { icon: MessageCircle, title: 'home.feat3', text: 'home.feat3Text' },
+  { icon: Heart, title: 'home.feat4', text: 'home.feat4Text' },
 ]
+/** Three large entry points. Each opens its results directly. */
+const ENTRY_POINTS: { to: string; icon: LucideIcon; title: StringKey; text: StringKey }[] = [
+  { to: '/properties?purpose=sale', icon: Tag, title: 'home.goalBuy', text: 'home.goalBuyText' },
+  { to: '/properties?purpose=rent', icon: KeyRound, title: 'home.goalRent', text: 'home.goalRentText' },
+  { to: '/services', icon: Wrench, title: 'home.goalServices', text: 'home.goalServicesText' },
+]
+
+function Goals() {
+  const { t } = useI18n()
+  return (
+    <section className="page mt-12 lg:mt-16" aria-labelledby="goals-title">
+      <h2 id="goals-title" className="mb-5 text-2xl font-bold sm:text-3xl">{t('home.goalsTitle')}</h2>
+      <ul className="grid gap-4 md:grid-cols-3">
+        {ENTRY_POINTS.map(({ to, icon: Icon, title, text }) => (
+          <li key={to}>
+            <Link to={to} className="lift group flex h-full items-start gap-4 rounded-2xl border border-line bg-white p-5 hover:border-sea sm:p-6">
+              <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-sea-deep text-white transition group-hover:bg-sun group-hover:text-ink">
+                <Icon className="size-7" aria-hidden />
+              </span>
+              <span className="min-w-0">
+                <span className="block text-lg font-bold">{t(title)}</span>
+                <span className="mt-1 block text-muted">{t(text)}</span>
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
 const STEPS: { title: StringKey; text: StringKey }[] = [
   { title: 'home.step1', text: 'home.step1Text' },
   { title: 'home.step2', text: 'home.step2Text' },
@@ -239,6 +270,17 @@ export default function Home() {
 
       <PlatformStats />
 
+      <Goals />
+
+      {Boolean(featured.data?.length || featuredServices.data?.length) && (
+        <Section title={t('home.featured')} text={t('home.featuredText')}>
+          <Grid>
+            {featured.data?.map((p) => <PropertyCard key={`p-${p.id}`} p={p} />)}
+            {featuredServices.data?.map((s) => <ServiceCard key={`s-${s.id}`} s={s} />)}
+          </Grid>
+        </Section>
+      )}
+
       <Section id="explore-title" title={t('home.exploreTitle')} text={t('home.exploreText')} more="/properties">
         <Loaded query={latest}>
           {({ items }) => items.length ? (
@@ -274,15 +316,6 @@ export default function Home() {
         </ol>
       </section>
 
-      {Boolean(featured.data?.length || featuredServices.data?.length) && (
-        <Section title={t('home.featured')} text={t('home.featuredText')}>
-          <Grid>
-            {featured.data?.map((p) => <PropertyCard key={`p-${p.id}`} p={p} />)}
-            {featuredServices.data?.map((s) => <ServiceCard key={`s-${s.id}`} s={s} />)}
-          </Grid>
-        </Section>
-      )}
-
       <Section title={t('home.categories')} text={t('home.categoriesText')} more="/services">
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
           {categories.map((c) => (
@@ -311,14 +344,16 @@ export default function Home() {
         </Section>
       )}
 
-      <section className="page mt-16 lg:mt-20" aria-labelledby="why-title">
-        <h2 id="why-title" className="mb-6 text-2xl font-bold sm:text-3xl">{t('home.whyTitle')}</h2>
-        <ul className="grid gap-4 md:grid-cols-3">
-          {WHY.map(({ icon: Icon, title, text }) => (
-            <li key={title} className="panel p-6">
-              <span className="grid size-12 place-items-center rounded-xl bg-sun/15 text-ember"><Icon className="size-6" aria-hidden /></span>
-              <h3 className="mt-4 text-lg font-semibold">{t(title)}</h3>
-              <p className="mt-2 text-muted">{t(text)}</p>
+      <section className="page mt-16 lg:mt-20" aria-labelledby="features-title">
+        <h2 id="features-title" className="mb-6 text-2xl font-bold sm:text-3xl">{t('home.featTitle')}</h2>
+        <ul className="grid gap-4 sm:grid-cols-2">
+          {FEATURES.map(({ icon: Icon, title, text }) => (
+            <li key={title} className="panel lift flex gap-4 p-6">
+              <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-sun/15 text-ember"><Icon className="size-6" aria-hidden /></span>
+              <div>
+                <h3 className="text-lg font-semibold">{t(title)}</h3>
+                <p className="mt-1 text-muted">{t(text)}</p>
+              </div>
             </li>
           ))}
         </ul>
