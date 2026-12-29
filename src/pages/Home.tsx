@@ -269,7 +269,7 @@ export default function Home() {
         <div aria-hidden className="hero-grid pointer-events-none absolute inset-0 -z-10" />
         <span aria-hidden className="drift pointer-events-none absolute -end-40 -top-40 -z-10 size-[34rem] rounded-full bg-sea/50 blur-3xl" />
         <span aria-hidden className="drift pointer-events-none absolute -bottom-40 start-0 -z-10 size-96 rounded-full bg-sun/25 blur-3xl [animation-delay:-5s]" />
-        <div className="page grid gap-12 pb-36 pt-14 lg:grid-cols-[1.25fr_0.75fr] lg:items-end lg:pb-44 lg:pt-24">
+        <div className="page grid grid-cols-[minmax(0,1fr)] gap-12 pb-36 pt-14 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.75fr)] lg:items-end lg:pb-44 lg:pt-24">
           <div>
             <p className="reveal mb-6 inline-flex items-center gap-2 rounded-full border border-sun/40 bg-sun/10 px-4 py-1.5 text-sm font-semibold text-sun">
               <span className="relative flex size-2.5" aria-hidden><span className="absolute inline-flex size-full animate-ping rounded-full bg-sun opacity-75" /><span className="relative inline-flex size-2.5 rounded-full bg-sun" /></span>

@@ -124,7 +124,7 @@ export function Layout() {
   ))
 
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className="flex min-h-dvh flex-col overflow-x-clip">
       <a href="#main" className="btn btn-primary absolute start-2 -top-20 z-[2000] focus:top-2">{t('nav.skip')}</a>
       <header className="glass sticky top-0 z-40 border-b border-line/70">
         <div className="page flex min-h-16 items-center gap-4">
