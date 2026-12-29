@@ -292,6 +292,28 @@ export default function Home() {
 
       <Goals />
 
+      <Section title={t('home.categories')} text={t('home.categoriesText')} more="/services">
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
+          {categories.map((c) => (
+            <li key={c.id}>
+              <Link to={`/services?category=${c.id}`}
+                className="lift group flex h-full items-center gap-4 rounded-2xl border border-line bg-white p-4 font-semibold hover:border-sea">
+                <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-sea-soft text-sea-deep transition-colors group-hover:bg-sea-deep group-hover:text-white">
+                  <CategoryIcon icon={c.icon} className="size-6" />
+                </span>
+                <span className="min-w-0 leading-snug">{name(c)}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </Section>
+
+      {Boolean(services.data?.items.length) && (
+        <Section title={t('home.latestServices')} more="/services">
+          <Grid>{services.data!.items.map((s) => <ServiceCard key={s.id} s={s} />)}</Grid>
+        </Section>
+      )}
+
       {Boolean(featured.data?.length || featuredServices.data?.length) && (
         <Section title={t('home.featured')} text={t('home.featuredText')}>
           <Grid>
@@ -335,28 +357,6 @@ export default function Home() {
           ))}
         </ol>
       </section>
-
-      <Section title={t('home.categories')} text={t('home.categoriesText')} more="/services">
-        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
-          {categories.map((c) => (
-            <li key={c.id}>
-              <Link to={`/services?category=${c.id}`}
-                className="lift group flex h-full items-center gap-4 rounded-2xl border border-line bg-white p-4 font-semibold hover:border-sea">
-                <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-sea-soft text-sea-deep transition-colors group-hover:bg-sea-deep group-hover:text-white">
-                  <CategoryIcon icon={c.icon} className="size-6" />
-                </span>
-                <span className="min-w-0 leading-snug">{name(c)}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </Section>
-
-      {Boolean(services.data?.items.length) && (
-        <Section title={t('home.latestServices')} more="/services">
-          <Grid>{services.data!.items.map((s) => <ServiceCard key={s.id} s={s} />)}</Grid>
-        </Section>
-      )}
 
       {Boolean(trusted.data?.length) && (
         <Section title={t('home.trusted')} text={t('home.trustedText')}>
