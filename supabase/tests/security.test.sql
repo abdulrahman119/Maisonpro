@@ -276,5 +276,20 @@ begin
   perform pg_temp.deny('visitor cannot read notifications', 'select 1 from public.notifications');
   perform pg_temp.deny('visitor cannot mark notifications read', 'update public.notifications set read_at = now()');
 
+  -- Admin dashboard and audit log
+  perform pg_temp.login(cust);
+  perform pg_temp.deny('customer cannot read dashboard statistics', 'select public.admin_dashboard_stats()');
+  perform pg_temp.rows('customer sees no audit entries', 0, 'select 1 from public.admin_audit_log');
+  perform pg_temp.deny('customer cannot write the audit log', format('insert into public.admin_audit_log (action, target_table) values (''fake'', ''x'')'));
+  perform pg_temp.login(boss);
+  perform pg_temp.rows('admin reads dashboard statistics', 1, 'select 1 where (public.admin_dashboard_stats()) ? ''daily''');
+  perform pg_temp.deny('admin cannot write the audit log directly', format('insert into public.admin_audit_log (action, target_table) values (''fake'', ''x'')'));
+  perform pg_temp.deny('admin cannot edit or delete the audit log', 'delete from public.admin_audit_log');
+  perform pg_temp.rows('admin featuring a listing is logged', 1, format('select 1 from (select public.admin_set_property_featured(%L, now() + interval ''1 day'')) x', (select id from public.properties where title = 'Featured test one')));
+  perform pg_temp.rows('the log names the action', 1, format('select 1 from public.admin_audit_log where action = ''listing_featured'' and target_id = %L', (select id from public.properties where title = 'Featured test one')));
+  perform pg_temp.login(null);
+  perform pg_temp.deny('visitor cannot read the audit log', 'select 1 from public.admin_audit_log');
+  perform pg_temp.deny('visitor cannot read dashboard statistics', 'select public.admin_dashboard_stats()');
+
   raise exception 'SECURITY_TEST_PASSED: % checks', current_setting('test.n');
 end $test$;

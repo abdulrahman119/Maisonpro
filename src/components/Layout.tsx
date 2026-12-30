@@ -5,6 +5,7 @@ import { updateProfileDetails } from '../lib/api'
 import { useI18n } from '../lib/i18n'
 import { useSession, useUnread, useUnreadNotifications } from '../lib/session'
 import { LANGUAGES, type Language, type StringKey } from '../lib/strings'
+import { NoticeToast } from './Toast'
 import { PageOutlet } from './PageOutlet'
 import { Avatar } from './ui'
 
@@ -123,7 +124,7 @@ export function Layout() {
   ))
 
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className="flex min-h-dvh flex-col overflow-x-clip">
       <a href="#main" className="btn btn-primary absolute start-2 -top-20 z-[2000] focus:top-2">{t('nav.skip')}</a>
       <header className="glass sticky top-0 z-40 border-b border-line/70">
         <div className="page flex min-h-16 items-center gap-4">
@@ -153,6 +154,7 @@ export function Layout() {
           </nav>
         </div>
       </footer>
+      <NoticeToast />
     </div>
   )
 }

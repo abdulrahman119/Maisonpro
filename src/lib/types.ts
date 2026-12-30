@@ -218,3 +218,24 @@ export interface AppNotification {
   read_at: string | null
   request: { subject: string } | null
 }
+
+export interface DashboardStats {
+  properties: { published: number; sale: number; rent: number; pending: number; suspended: number; featured: number }
+  services: { published: number; pending: number; suspended: number; featured: number }
+  providers: { total: number; verified: number; suspended: number }
+  users: { total: number; new30: number; customers: number; providers: number; agencies: number; admins: number }
+  requests: { total: number; pending: number; accepted: number; completed: number; declined: number; cancelled: number }
+  reviews: { total: number; average: number | null }
+  reports: { open: number; resolved: number }
+  daily: { day: string; requests: number; users: number; listings: number }[]
+}
+
+export interface AuditEntry {
+  id: string
+  action: string
+  target_table: string
+  target_id: string | null
+  details: Record<string, unknown>
+  created_at: string
+  actor: { full_name: string } | null
+}

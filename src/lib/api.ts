@@ -3,7 +3,7 @@ import type {
   AdminUser, Category, Conversation, ListingStatus, Media, Message, Profile, ProfileDetails, Property, PropertyCard,
   PropertyPin, Provider, ProviderDocument, ProviderKind, Region, RegionCount, Report, ReportReason, ReportStatus, Request, RequestStatus, Review, Role,
   Service, ServiceCard, ServicePin,
-  AppNotification,
+  AppNotification, AuditEntry, DashboardStats,
 } from './types'
 
 export const PAGE_SIZE = 24
@@ -374,6 +374,12 @@ export const setReportStatus = (id: string, status: ReportStatus) =>
 export const deleteReview = (id: string) => rows(supabase.from('reviews').delete().eq('id', id).select('id').single())
 
 // Administration ---------------------------------------------------------------
+export const adminDashboardStats = () =>
+  rows<DashboardStats>(supabase.rpc('admin_dashboard_stats'))
+export const adminAuditLog = () =>
+  rows<AuditEntry[]>(supabase.from('admin_audit_log')
+    .select('id,action,target_table,target_id,details,created_at,actor:profiles!admin_audit_log_actor_id_fkey(full_name)')
+    .order('created_at', { ascending: false }).limit(200))
 export const adminListUsers = (search: string) =>
   rows<AdminUser[]>(supabase.rpc('admin_list_users', { p_search: search }))
 export const adminSetRole = (userId: string, role: Role) =>
