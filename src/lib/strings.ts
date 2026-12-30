@@ -391,6 +391,8 @@ export const strings = {
   'notif.empty': ['لا توجد إشعارات بعد', 'Aucune notification pour le moment', 'No notifications yet'],
   'notif.emptyHint': ['ستظهر هنا الطلبات والتقييمات الجديدة.', 'Les nouvelles demandes et avis apparaîtront ici.', 'New requests and reviews will appear here.'],
   'notif.open': ['فتح', 'Ouvrir', 'Open'],
+  'auth.google': ['المتابعة بحساب Google', 'Continuer avec Google', 'Continue with Google'],
+  'auth.or': ['أو', 'ou', 'or'],
   'notif.newMessage': ['رسالة جديدة', 'Nouveau message', 'New message'],
   'notif.close': ['إغلاق', 'Fermer', 'Close'],
   'notif.alerts': ['الصوت والاهتزاز', 'Son et vibration', 'Sound and vibration'],
