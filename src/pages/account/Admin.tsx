@@ -10,14 +10,15 @@ import { useSession } from '../../lib/session'
 import type { Report, ReportStatus, Role } from '../../lib/types'
 import NotFound from '../NotFound'
 import { DocumentLink } from './Business'
+import { AdminAudit, AdminOverview } from './AdminOverview'
 
-const TABS = ['users', 'providers', 'properties', 'services', 'reports'] as const
+const TABS = ['overview', 'users', 'providers', 'properties', 'services', 'reports', 'audit'] as const
 
 /** Hiding this page is a convenience. The database checks the admin role again on every call. */
 export default function Admin() {
   const { t } = useI18n()
   const { profile } = useSession()
-  const [tab, setTab] = useState<(typeof TABS)[number]>('users')
+  const [tab, setTab] = useState<(typeof TABS)[number]>('overview')
   useTitle(t('account.admin'))
   if (!profile) return <Spinner />
   if (profile.role !== 'admin') return <NotFound />
@@ -35,7 +36,7 @@ export default function Admin() {
           </button>
         ))}
       </div>
-      {tab === 'users' ? <Users /> : tab === 'providers' ? <Businesses /> : tab === 'reports' ? <Reports /> : <ListingsTable key={tab} table={tab} />}
+      {tab === 'overview' ? <AdminOverview /> : tab === 'audit' ? <AdminAudit /> : tab === 'users' ? <Users /> : tab === 'providers' ? <Businesses /> : tab === 'reports' ? <Reports /> : <ListingsTable key={tab} table={tab} />}
     </>
   )
 }
