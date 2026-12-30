@@ -5,6 +5,7 @@ import { updateProfileDetails } from '../lib/api'
 import { useI18n } from '../lib/i18n'
 import { useSession, useUnread, useUnreadNotifications } from '../lib/session'
 import { LANGUAGES, type Language, type StringKey } from '../lib/strings'
+import { AdSlot } from './AdSlot'
 import { NoticeToast } from './Toast'
 import { PageOutlet } from './PageOutlet'
 import { Avatar } from './ui'
@@ -141,6 +142,7 @@ export function Layout() {
         )}
       </header>
       <main id="main" className="flex-1"><PageOutlet depth={1} /></main>
+      {['/', '/properties', '/services', '/providers'].includes(pathname) && <AdSlot />}
       <footer className="dot-grid relative mt-20 overflow-hidden bg-sea-deep text-white">
         <div className="page flex flex-wrap items-center justify-between gap-x-10 gap-y-5 py-8">
           <div>
@@ -149,6 +151,7 @@ export function Layout() {
           </div>
           <nav className="flex flex-wrap gap-x-6 gap-y-2">
             {LINKS.map(({ to, label }) => <Link key={to} to={to} className="hover:underline">{t(label)}</Link>)}
+            <Link to="/privacy" className="hover:underline">{t('footer.privacy')}</Link>
           </nav>
         </div>
       </footer>

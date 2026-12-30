@@ -9,6 +9,7 @@ import { RequireAuth, SessionProvider } from './lib/session'
 import { isConfigured } from './lib/supabase'
 import { ForgotPassword, Login, ResetPassword, Signup } from './pages/Auth'
 import Home from './pages/Home'
+import Privacy from './pages/Privacy'
 import { PropertyPage, ProviderPage, ServicePage } from './pages/Listing'
 import NotFound from './pages/NotFound'
 import { Properties, Providers, Services } from './pages/Search'
@@ -42,6 +43,7 @@ function App() {
                 <Route path="services/:id" element={<ServicePage />} />
                 <Route path="providers" element={<Providers />} />
                 <Route path="providers/:id" element={<ProviderPage />} />
+                <Route path="privacy" element={<Privacy />} />
                 <Route path="login" element={<Login />} />
                 <Route path="signup" element={<Signup />} />
                 <Route path="forgot-password" element={<ForgotPassword />} />
