@@ -144,7 +144,7 @@ export function Layout() {
       <footer className="dot-grid relative mt-20 overflow-hidden bg-sea-deep text-white">
         <div className="page flex flex-wrap items-center justify-between gap-x-10 gap-y-5 py-8">
           <div>
-            <p dir="ltr" className="text-lg font-bold rtl:text-right">MISONPRO</p>
+            <Link to="/" dir="ltr" className="text-lg font-bold rtl:text-right">MISONPRO</Link>
             <p className="text-white/85">{t('footer.about')}</p>
           </div>
           <nav className="flex flex-wrap gap-x-6 gap-y-2">
