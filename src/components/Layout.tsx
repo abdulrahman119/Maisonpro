@@ -19,9 +19,7 @@ const LANGUAGE_NAMES: Record<Language, string> = { ar: 'العربية', fr: 'Fr
 
 export function Logo() {
   return (
-    <span dir="ltr" className="inline-flex items-center gap-2 text-lg font-bold tracking-wide">
-      <img src="/favicon.svg" alt="" className="size-8" />MISONPRO
-    </span>
+    <img src="/brand/logo-3d.jpg" alt="MISONPRO" className="h-9 w-auto" />
   )
 }
 
@@ -146,7 +144,7 @@ export function Layout() {
       <footer className="dot-grid relative mt-20 overflow-hidden bg-sea-deep text-white">
         <div className="page flex flex-wrap items-center justify-between gap-x-10 gap-y-5 py-8">
           <div>
-            <p dir="ltr" className="text-lg font-bold rtl:text-right">MISONPRO</p>
+            <Link to="/" dir="ltr" className="text-lg font-bold rtl:text-right">MISONPRO</Link>
             <p className="text-white/85">{t('footer.about')}</p>
           </div>
           <nav className="flex flex-wrap gap-x-6 gap-y-2">
