@@ -19,9 +19,7 @@ const LANGUAGE_NAMES: Record<Language, string> = { ar: 'العربية', fr: 'Fr
 
 export function Logo() {
   return (
-    <span dir="ltr" className="inline-flex items-center gap-2 text-lg font-bold tracking-wide">
-      <img src="/favicon.svg" alt="" className="size-8" />MISONPRO
-    </span>
+    <img src="/brand/logo-3d.jpg" alt="MISONPRO" className="h-9 w-auto" />
   )
 }
 
