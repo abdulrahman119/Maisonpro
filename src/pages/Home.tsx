@@ -86,7 +86,7 @@ function ListingsMap({ items }: { items: PropertyCardData[] }) {
   const { t, price, compact } = useI18n()
   const located = items.filter((p) => p.lat != null && p.lng != null)
   return (
-    <BaseMap wheel={false} zoom={9} label={t('common.map')} className="h-[20rem] rounded-2xl border border-line shadow-lg sm:h-[25rem] lg:h-[32rem]">
+    <BaseMap wheel={false} zoom={9} label={t('common.map')} className="h-[24rem] rounded-2xl border border-line shadow-lg sm:h-[30rem] lg:h-[38rem]">
       <FitTo points={located.map((p) => ({ lat: p.lat!, lng: p.lng! }))} />
       {located.map((p) => {
         const cover = sortedMedia(p.media)[0]
