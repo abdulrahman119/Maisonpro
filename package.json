@@ -18,6 +18,8 @@
     "@fontsource-variable/readex-pro": "^5.3.1",
     "@supabase/supabase-js": "^2.121.0",
     "@tanstack/react-query": "^5.108.9",
+    "@vercel/analytics": "^2.0.1",
+    "@vercel/speed-insights": "^2.1.1",
     "leaflet": "^1.9.4",
     "lucide-react": "^1.96.0",
     "react": "^19.3.1",
