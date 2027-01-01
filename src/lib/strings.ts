@@ -421,6 +421,8 @@ export const strings = {
   'admin.table.providers': ['مقدم خدمة', 'Prestataire', 'Provider'],
   'admin.table.reports': ['بلاغ', 'Signalement', 'Report'],
   'notif.open': ['فتح', 'Ouvrir', 'Open'],
+  'auth.google': ['المتابعة بحساب Google', 'Continuer avec Google', 'Continue with Google'],
+  'auth.or': ['أو', 'ou', 'or'],
   'notif.newMessage': ['رسالة جديدة', 'Nouveau message', 'New message'],
   'notif.close': ['إغلاق', 'Fermer', 'Close'],
   'notif.alerts': ['الصوت والاهتزاز', 'Son et vibration', 'Sound and vibration'],
