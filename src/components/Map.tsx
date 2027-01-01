@@ -40,7 +40,7 @@ export function BaseMap({ center = DJIBOUTI, zoom = 8, className = '', label, wh
 }) {
   return (
     <div role="region" aria-label={label} dir="ltr" className={`relative overflow-hidden ${className}`}>
-      <MapContainer center={center} zoom={zoom} minZoom={6} scrollWheelZoom={wheel} className="size-full">
+      <MapContainer center={center} zoom={zoom} minZoom={6} scrollWheelZoom={wheel} zoomControl className="size-full">
         <TileLayer url={TILES} attribution={ATTRIBUTION} maxZoom={19} />
         <Setup />
         {children}
